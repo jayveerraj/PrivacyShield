@@ -29,6 +29,8 @@ import com.celzero.bravedns.util.GoReportingHandler
 import com.celzero.bravedns.util.Utilities
 import androidx.work.Configuration
 import com.celzero.bravedns.service.ProxyManager
+import com.jayveerraj.privacyshield.FirstRunSetup
+import com.jayveerraj.privacyshield.UpdateCheckWorker
 import com.jayveerraj.privacyshield.allow.TempAllowManager
 import com.jayveerraj.privacyshield.filterlist.FilterListManager
 import com.jayveerraj.privacyshield.trackers.TrackerManager
@@ -83,6 +85,8 @@ class RethinkDnsApplication : Application(), Configuration.Provider {
 
         appScope.launch {
             scheduleJobs()
+            FirstRunSetup.run(this@RethinkDnsApplication)
+            UpdateCheckWorker.schedule(this@RethinkDnsApplication)
         }
         FilterListManager.init(this)
         TrackerManager.init(this)

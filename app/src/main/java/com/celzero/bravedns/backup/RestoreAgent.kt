@@ -15,6 +15,8 @@
  */
 package com.celzero.bravedns.backup
 
+import com.jayveerraj.privacyshield.PrivacyShieldBackup
+
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageInfo
@@ -217,6 +219,8 @@ class RestoreAgent(val context: Context, workerParams: WorkerParameters) :
             Logger.w(LOG_TAG_BACKUP_RESTORE, "failed to restore wireguard files; clearing wireguard entries")
             wireGuardCleanup()
         }
+
+        PrivacyShieldBackup.restore(context, tempDir)
 
         // HomeScreenActivity's INTENT_RESTART_APP branch ->
         // RefreshDatabase.ACTION_REFRESH_RESTORE.

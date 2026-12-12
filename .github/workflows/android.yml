@@ -13,6 +13,8 @@ jobs:
       signed: ${{ env.HAS_RELEASE_KEY }}
     env:
       HAS_RELEASE_KEY: ${{ secrets.PRIVACYSHIELD_KEYSTORE_BASE64 != '' }}
+      # every build gets a higher version code, so installed apps can update in place
+      VERSION_CODE: ${{ github.run_number }}
 
     steps:
     - name: Clone repository
@@ -75,6 +77,8 @@ jobs:
         APK="$(ls *universal*.apk | head -n 1)"
         "$APKSIGNER" verify "$APK"
         mv "$APK" PrivacyShield.apk
+        # read by the app's update check
+        echo "${{ github.run_number }}" > version.txt
     - name: Update the latest-build release
       env:
         GH_TOKEN: ${{ github.token }}
@@ -83,8 +87,8 @@ jobs:
         NOTES="Signed release APK built from $GITHUB_SHA by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
         if gh release view latest-build > /dev/null 2>&1; then
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/latest-build" -f sha="$GITHUB_SHA" -F force=true > /dev/null
-          gh release upload latest-build PrivacyShield.apk --clobber
+          gh release upload latest-build PrivacyShield.apk version.txt --clobber
           gh release edit latest-build --title "Latest signed build" --notes "$NOTES" --latest
         else
-          gh release create latest-build PrivacyShield.apk --target "$GITHUB_SHA" --title "Latest signed build" --notes "$NOTES" --latest
+          gh release create latest-build PrivacyShield.apk version.txt --target "$GITHUB_SHA" --title "Latest signed build" --notes "$NOTES" --latest
         fi

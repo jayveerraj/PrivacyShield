@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="up_channel">App updates</string>
+    <string name="up_title">PrivacyShield update available</string>
+    <string name="up_text">Tap to download the new version, then open it to install.</string>
+</resources>

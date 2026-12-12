@@ -15,6 +15,8 @@
  */
 package com.celzero.bravedns.backup
 
+import com.jayveerraj.privacyshield.PrivacyShieldBackup
+
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_BACKUP_RESTORE
 import android.content.Context
@@ -145,6 +147,9 @@ class BackupAgent(val context: Context, workerParams: WorkerParameters) :
             // no need to check the return value, we can proceed even if the wireguard config backup
             // fails
             backupWireGuardConfig(tempDir)
+
+            // PrivacyShield's own settings and lists; optional like the wireguard configs
+            PrivacyShieldBackup.write(context, tempDir)?.let { filesPathToZip.add(it.absolutePath) }
 
             processCompleted = createMetaData(tempDir)
 

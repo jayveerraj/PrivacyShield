@@ -920,6 +920,8 @@ class HomeScreenActivity : BaseActivity(R.layout.activity_home_screen) {
             Logger.w(LOG_TAG_UI, "setupNavigationItemSelectedListener: BottomNavigationView not found")
             return
         }
+        // PrivacyShield has no paid proxy service
+        btmNavView.menu.findItem(R.id.rethinkPlus)?.isVisible = false
 
         val navHostFragment =
             supportFragmentManager.findFragmentById(R.id.fragment_container) as? NavHostFragment

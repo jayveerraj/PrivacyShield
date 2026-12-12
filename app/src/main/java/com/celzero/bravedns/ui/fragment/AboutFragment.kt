@@ -225,6 +225,8 @@ class AboutFragment : Fragment(R.layout.fragment_about), View.OnClickListener, K
         if (isFdroidFlavour()) {
             b.aboutAppUpdate.visibility = View.GONE
         }
+        // PrivacyShield checks its own GitHub releases; this opens the latest one
+        b.aboutAppUpdate.visibility = View.VISIBLE
 
         // Show "α" badge next to the app name when running an alpha build so testers
         // can immediately identify they are on a pre-release version.
@@ -281,6 +283,7 @@ class AboutFragment : Fragment(R.layout.fragment_about), View.OnClickListener, K
         b.tokenTextView.setOnClickListener(this)
         b.aboutConsoleLogs.setOnClickListener(this)
         b.aboutEventLogs.setOnClickListener(this)
+        hideUpstreamOnlyItems()
 
         val gestureDetector = GestureDetector(
             requireContext(),
@@ -449,6 +452,21 @@ class AboutFragment : Fragment(R.layout.fragment_about), View.OnClickListener, K
         return getString(R.string.build__flavor_website)
     }
 
+    // sponsorship, paid service, community and policy links of the app PrivacyShield is based on
+    private fun hideUpstreamOnlyItems() {
+        var card: View? = b.aboutSponsor
+        while (card != null && card !is com.google.android.material.card.MaterialCardView) {
+            card = card.parent as? View
+        }
+        card?.visibility = View.GONE
+        (b.aboutTwitter.parent as? View)?.visibility = View.GONE
+        listOf(
+            b.sponsorInfoUsage, b.aboutSponsor, b.aboutManageRpn, b.aboutCommunitySponsor, b.aboutTelegram,
+            b.aboutAppContributors, b.aboutAppTranslate, b.aboutWebsite, b.aboutFaq, b.aboutBlog,
+            b.aboutPrivacyPolicy, b.aboutTermsOfService, b.mozillaImg, b.fossImg, b.flossFundsImg,
+        ).forEach { it.visibility = View.GONE }
+    }
+
     override fun onClick(view: View?) {
         when (view) {
             b.fhsTitleRethink -> {
@@ -506,9 +524,7 @@ class AboutFragment : Fragment(R.layout.fragment_about), View.OnClickListener, K
                 openUrl(requireContext(), getString(R.string.about_floss_fund_link))
             }
             b.aboutAppUpdate -> {
-                (requireContext() as HomeScreenActivity).checkForUpdate(
-                    AppUpdater.UserPresent.INTERACTIVE
-                )
+                openUrl(requireContext(), "https://github.com/jayveerraj/PrivacyShield/releases/latest")
             }
             b.aboutAppInfo -> {
                 openAppInfo(requireContext())
