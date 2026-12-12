@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tr_title">App trackers</string>
+    <string name="tr_card_desc">See which companies your apps send data to, and block them</string>
+    <string name="tr_desc">Many apps contain code from advertising and analytics companies that reports what you do. This shows which apps tried to contact which tracking companies, and blocks known trackers in every app.</string>
+    <string name="tr_master">Block trackers in apps</string>
+    <string name="tr_strict">Strict mode: also block advertising and analytics trackers known from websites (may break some apps)</string>
+    <string name="tr_db_status">%1$s known tracker domains · updated %2$s</string>
+    <string name="tr_db_missing">Tracker database not downloaded yet</string>
+    <string name="tr_update_db">Update</string>
+    <string name="tr_period_day">Last 24 hours</string>
+    <string name="tr_period_week">Last 7 days</string>
+    <string name="tr_summary">%1$s tracking attempts from %2$s apps to %3$s companies, %4$s blocked</string>
+    <string name="tr_empty">No tracking attempts recorded in this period. The report is built from the DNS log, so logs must be turned on.</string>
+    <string name="tr_app_stats">%1$s attempts · %2$s companies · %3$s blocked</string>
+    <string name="tr_company_stats">%1$s attempts, %2$s blocked</string>
+    <string name="tr_block_for_app">Block trackers for this app</string>
+    <string name="tr_exempt_hint">Turn off if this app stops working. Its trackers will still be shown here.</string>
+    <string name="tr_unknown_app">Unknown app (uid %1$d)</string>
+</resources>

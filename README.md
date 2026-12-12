@@ -15,6 +15,10 @@ Based on [RethinkDNS](https://github.com/celzero/rethink-app) by Celzero (Apache
   (hosts, plain domains, `*.domain` or `||domain^` format), update now or automatically
   (every 6 hours to every week, optionally only on Wi-Fi). A domain set to Trust in the domain
   rules is never blocked, so a site that breaks can be unblocked.
+- App trackers (Configure → App trackers): blocks known tracking companies inside apps, shows
+  which apps tried to contact which companies (last 24 hours or 7 days, from the DNS log), and
+  lets you turn tracker blocking off for a single app that stops working. Strict mode also
+  blocks advertising and analytics trackers known from websites.
 - Network log: which app connected to which domain/IP, when, and whether it was blocked
 - Encrypted DNS (DoH, DoT, DNSCrypt, ODoH) and optional WireGuard
 
@@ -22,7 +26,7 @@ Based on [RethinkDNS](https://github.com/celzero/rethink-app) by Celzero (Apache
 
 1. Own repository, branding and signed builds (done)
 2. Filter lists (done): preset lists (AdGuard DNS, StevenBlack, EasyList, EasyPrivacy, HaGeZi, OISD, Peter Lowe, 1Hosts), custom URLs, automatic updates
-3. App tracking protection: tracker company names per app
+3. App tracking protection (done): tracker company names per app, per-app exceptions
 4. One log screen with "allow once" (temporary) and "always allow" buttons for sites that break
 
 ## Limits
@@ -39,3 +43,13 @@ GitHub Actions builds every push to `main` and signs it when the `PRIVACYSHIELD_
 ## License
 
 GPL-3.0 ([LICENSE](LICENSE)). Code from RethinkDNS keeps its Apache-2.0 license and copyright notices ([LICENSE-APACHE-2.0](LICENSE-APACHE-2.0)).
+
+### Data sources
+
+Not included in this repository; the app downloads them from their publishers and keeps them up to date.
+
+- Filter lists: each list's own license (shown on its website).
+- App tracker list: [tracker-blocklists](https://github.com/duckduckgo/tracker-blocklists) by Duck Duck Go, Inc., CC BY-NC-SA 4.0.
+- Web tracker list: [disconnect-tracking-protection](https://github.com/disconnectme/disconnect-tracking-protection) by Disconnect, Inc., CC BY-NC-SA 4.0.
+
+Both tracker lists are non-commercial: PrivacyShield must stay free and without ads while it uses them.

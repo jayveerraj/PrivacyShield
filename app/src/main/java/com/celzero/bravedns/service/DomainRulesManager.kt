@@ -31,6 +31,7 @@ import com.celzero.bravedns.util.Utilities.isAtleastR
 import com.celzero.firestack.backend.Backend
 import com.celzero.firestack.backend.RadixTree
 import com.jayveerraj.privacyshield.filterlist.FilterListManager
+import com.jayveerraj.privacyshield.trackers.TrackerManager
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.net.MalformedURLException
@@ -279,7 +280,14 @@ object DomainRulesManager : KoinComponent {
                 val listed = domains.firstOrNull { FilterListManager.isBlocked(it) }
                 if (listed != null) Pair(Status.BLOCK, listed) else Pair(Status.NONE, "")
             }
-            else -> Pair(Status.NONE, "")
+            // app tracking protection acts like an app rule; a global Trust rule still wins
+            else -> {
+                val tracker =
+                    domains.firstOrNull {
+                        TrackerManager.isBlocked(uid, it) && status(it, Constants.UID_EVERYBODY) != Status.TRUST
+                    }
+                if (tracker != null) Pair(Status.BLOCK, tracker) else Pair(Status.NONE, "")
+            }
         }
     }
 

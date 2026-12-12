@@ -27,6 +27,13 @@ import com.celzero.bravedns.util.Constants.Companion.MAX_LOGS
 @Dao
 interface DnsLogDAO {
 
+    // per app and domain totals for the tracker report
+    @Query(
+        "select uid, packageName, appName, queryStr, isBlocked, count(*) as hits from DnsLogs " +
+            "where time > :since group by uid, queryStr, isBlocked"
+    )
+    fun getDomainHitsSince(since: Long): List<DnsDomainHit>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE) fun insert(dnsLog: DnsLog)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) fun insertBatch(dnsLogs: List<DnsLog>)
