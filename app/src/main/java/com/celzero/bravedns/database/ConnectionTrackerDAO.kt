@@ -52,6 +52,20 @@ private const val MERGE_SCAN_LIMIT = 2000
 @Dao
 interface ConnectionTrackerDAO {
 
+    // per app traffic totals, for PrivacyShield's large upload alert
+    @Query(
+        "select uid, packageName, appName, sum(uploadBytes) as upload, sum(downloadBytes) as download " +
+            "from ConnectionTracker where timeStamp > :since group by uid"
+    )
+    fun getAppTrafficSince(since: Long): List<AppTraffic>
+
+    // countries (as flags) each app connected to, for PrivacyShield's new country alert
+    @Query(
+        "select distinct uid, packageName, appName, flag from ConnectionTracker " +
+            "where timeStamp > :since and isBlocked = 0 and flag != ''"
+    )
+    fun getAppFlagsSince(since: Long): List<AppFlag>
+
     @Update fun update(connectionTracker: ConnectionTracker)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

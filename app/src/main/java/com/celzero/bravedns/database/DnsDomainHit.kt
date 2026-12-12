@@ -20,3 +20,18 @@ data class DnsBlockedHit(
     val hits: Int,
     val lastTime: Long,
 )
+
+/** One row of [ConnectionTrackerDAO.getAppTrafficSince]. */
+data class AppTraffic(
+    val uid: Int,
+    val packageName: String,
+    val appName: String,
+    val upload: Long,
+    val download: Long,
+)
+
+/** One row of [ConnectionTrackerDAO.getAppFlagsSince]: a country (flag emoji) an app connected to. */
+data class AppFlag(val uid: Int, val packageName: String, val appName: String, val flag: String)
+
+/** Totals of [DnsLogDAO.getCountsSince]. */
+data class DnsCounts(val total: Int, val blocked: Int)

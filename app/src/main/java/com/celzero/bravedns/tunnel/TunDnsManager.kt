@@ -9,7 +9,9 @@ import com.celzero.bravedns.database.ConnectionTracker
 import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.ConnectionMonitor
 import com.celzero.bravedns.service.DomainRulesManager
+import com.jayveerraj.privacyshield.filterlist.CnameUncloak
 import com.jayveerraj.privacyshield.filterlist.FilterListManager
+import com.jayveerraj.privacyshield.filterlist.SafeSearch
 import com.celzero.bravedns.service.FirewallManager
 import com.celzero.bravedns.service.FirewallRuleset
 import com.celzero.bravedns.service.IpRulesManager
@@ -78,6 +80,7 @@ object TunDnsManager: KoinComponent {
     internal const val BRANCH_UA_CAPTIVE_PORTAL = "upstream-captive-portal"
     internal const val BRANCH_UA_PORT_RULE = "upstream-port-rule"
     internal const val BRANCH_UA_EMPTY_IPCSV = "upstream-empty-ipcsv"
+    internal const val BRANCH_UA_CNAME_CLOAK = "upstream-cname-cloak"
     internal const val BRANCH_UA_DNS_MODE = "upstream-dns-mode"
     internal const val BRANCH_UA_FIXED_TRANSPORT = "upstream-fixed-transport"
     internal const val BRANCH_UA_UNKNOWN_APP = "upstream-unknown-app"
@@ -211,7 +214,11 @@ object TunDnsManager: KoinComponent {
     }
 
     suspend fun handleOnQuery(d: DnsParams): DNSOpts {
-        return decideQuery(d).toNsOpts(d.fid)
+        val opts = decideQuery(d).toNsOpts(d.fid)
+        // family mode: enforced safe search, unless the query is blocked anyway
+        val forced = SafeSearch.answerFor(d.fqdn, d.qtype)
+        if (forced != null && !opts.tidcsv.contains(Backend.BlockAll)) opts.ipcsv = forced
+        return opts
     }
 
     // dry-run entry: resolves the dns-stage decision for the given params without
@@ -1048,6 +1055,17 @@ object TunDnsManager: KoinComponent {
         if (params.ipcsv.isEmpty()) {
             Logger.w(LOG_TAG_VPN, "onUpstreamAnswer: fid: ${params.fid}, empty ipcsv, returning prev DNSOpts()")
             return UpstreamDecision(UpstreamAction.KEEP_PREVIOUS, BRANCH_UA_EMPTY_IPCSV)
+        }
+        // trackers hidden behind an alias (CNAME) of the queried name
+        val cloaked =
+            if (FirewallManager.appStatus(uid).bypassDnsFirewall()) {
+                null
+            } else {
+                CnameUncloak.blockedTarget(uid, params.smm.qName, params.smm.targets)
+            }
+        if (cloaked != null) {
+            logd("onUpstreamAnswer: fid: ${params.fid}, ${params.smm.qName} is an alias of blocked $cloaked")
+            return UpstreamDecision(UpstreamAction.BLOCK, BRANCH_UA_CNAME_CLOAK)
         }
         if (appConfig.getBraveMode().isDnsMode()) {
             return UpstreamDecision(UpstreamAction.KEEP_PREVIOUS, BRANCH_UA_DNS_MODE)

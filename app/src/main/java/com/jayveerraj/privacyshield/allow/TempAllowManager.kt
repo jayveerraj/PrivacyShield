@@ -68,6 +68,12 @@ object TempAllowManager {
         return entries.filter { it.until > now }.sortedBy { it.until }
     }
 
+    /** True when all blocking is paused for [uid] (or for all apps). */
+    fun isPaused(uid: Int): Boolean {
+        val now = System.currentTimeMillis()
+        return entries.any { it.everything && it.until > now && (it.uid == uid || it.allApps) }
+    }
+
     /** True when [fqdn] is temporarily allowed for [uid], either for that app or for all apps. */
     fun isAllowed(uid: Int, fqdn: String?): Boolean {
         val list = entries

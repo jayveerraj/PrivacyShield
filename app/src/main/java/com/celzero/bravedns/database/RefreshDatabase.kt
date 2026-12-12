@@ -15,6 +15,8 @@
  */
 package com.celzero.bravedns.database
 
+import com.jayveerraj.privacyshield.allow.NewAppNotifier
+
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_APP_DB
 import com.celzero.bravedns.util.Logger.LOG_TAG_VPN
@@ -718,8 +720,15 @@ internal constructor(
     }
 
     private suspend fun maybeSendNewAppNotification(apps: Set<FirewallManager.AppInfoTuple>) {
-        // need not notify if "block newly installed apps" is off: insertApp() & insertUnkownApp()
-        if (!persistentState.getBlockNewlyInstalledApp()) return
+        // PrivacyShield: new apps are allowed by default; offer to block them or skip ad blocking.
+        // a large batch is the first scan of all installed apps, not new installs
+        if (!persistentState.getBlockNewlyInstalledApp()) {
+            val fresh = apps.filter { it.packageName != ctx.packageName }
+            if (fresh.size in 1..NOTIF_BATCH_NEW_APPS_THRESHOLD) {
+                fresh.forEach { NewAppNotifier.show(ctx, it.uid, it.packageName) }
+            }
+            return
+        }
 
         // exclude self-insert; the app is exempted (see insertApp) and must not notify about itself
         val others = apps.filter { it.packageName != ctx.packageName }

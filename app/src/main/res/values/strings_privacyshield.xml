@@ -3,4 +3,26 @@
     <string name="up_channel">App updates</string>
     <string name="up_title">PrivacyShield update available</string>
     <string name="up_text">Tap to download the new version, then open it to install.</string>
+    <string name="na_channel">New apps</string>
+    <string name="na_title">New app: %1$s</string>
+    <string name="na_text">It can use the internet. Ads and trackers in it are blocked.</string>
+    <string name="na_text_banking">It can use the internet. Ads and trackers in it are blocked; if this banking or payment app stops working, tap "Don\'t block ads".</string>
+    <string name="na_block">Block internet</string>
+    <string name="na_no_ads">Don\'t block ads</string>
+    <string name="na_blocked_done">Internet blocked for this app. Change it any time in Apps.</string>
+    <string name="na_excluded_done">Ads won\'t be blocked in this app. Change it in Filter lists.</string>
+    <string name="in_channel">Privacy alerts</string>
+    <string name="in_country_title">Apps contacted new countries</string>
+    <string name="in_upload_title">%1$s uploaded a lot of data</string>
+    <string name="in_upload_text">%1$s sent %2$s in the last 24 hours. Tap to see who it talks to.</string>
+    <string name="in_weekly_title">Your week in privacy</string>
+    <string name="in_weekly_text">%1$s requests blocked. %2$s tracking attempts from %3$s apps. Most active: %4$s.</string>
+    <string name="in_alerts">Alerts</string>
+    <string name="in_alert_country">When an app contacts a country it never used before</string>
+    <string name="in_alert_upload">When an app uploads more than 100 MB in a day</string>
+    <string name="in_alert_weekly">Weekly privacy summary</string>
+    <string name="db_title">Last 24 hours</string>
+    <string name="db_text">%1$s of %2$s requests blocked · %3$s tracking attempts from %4$s apps</string>
+    <string name="db_top">Most tracked: %1$s</string>
+    <string name="db_empty">No activity yet. Turn on protection and use your apps.</string>
 </resources>

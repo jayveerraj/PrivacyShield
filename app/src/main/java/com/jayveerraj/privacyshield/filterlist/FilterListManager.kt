@@ -65,6 +65,7 @@ object FilterListManager {
     private lateinit var prefs: SharedPreferences
 
     @Volatile private var matcher: FilterRules.Matcher = FilterRules.Matcher.EMPTY
+    @Volatile private var ipMatcher: IpRules.Matcher = IpRules.Matcher.EMPTY
     @Volatile private var enabled = true
     @Volatile private var excluded: Set<Int> = emptySet()
 
@@ -100,6 +101,12 @@ object FilterListManager {
     fun isBlocked(fqdn: String?): Boolean {
         if (!enabled || fqdn.isNullOrEmpty()) return false
         return matcher.isBlocked(fqdn)
+    }
+
+    /** True when an enabled IP list blocks the IPv4 address [ip]. */
+    fun isIpBlocked(ip: String?): Boolean {
+        if (!enabled || ip.isNullOrEmpty()) return false
+        return ipMatcher.isBlocked(ip)
     }
 
     /** True when an enabled allowlist (or an exception rule) covers [fqdn]. */
@@ -285,10 +292,14 @@ object FilterListManager {
                     }
                 }
             }
-            val count = countRules(tmp)
+            val domains = countRules(tmp, ip = false)
+            val ips = countRules(tmp, ip = true)
+            // presets know their type; custom lists are whatever most of their lines are
+            val isIpList = if (list.builtIn) list.ipList else ips > domains
+            val count = if (isIpList) ips else domains
             if (count == 0) {
                 tmp.delete()
-                return { it.copy(lastError = "No usable domain rules found") }
+                return { it.copy(lastError = "No usable rules found") }
             }
             if (!tmp.renameTo(target)) {
                 target.delete()
@@ -304,6 +315,7 @@ object FilterListManager {
                     lastError = "",
                     etag = etag,
                     lastModified = lastModified,
+                    ipList = isIpList,
                 )
             }
         } catch (e: Exception) {
@@ -316,10 +328,14 @@ object FilterListManager {
         }
     }
 
-    private fun countRules(f: File): Int {
+    private fun countRules(f: File, ip: Boolean = false): Int {
         var n = 0
         f.bufferedReader().useLines { lines ->
-            lines.forEach { n += FilterRules.parseLine(it, {}, {}) }
+            if (ip) {
+                lines.forEach { if (IpRules.parseLine(it) != null) n++ }
+            } else {
+                lines.forEach { n += FilterRules.parseLine(it, {}, {}) }
+            }
         }
         return n
     }
@@ -327,10 +343,15 @@ object FilterListManager {
     private suspend fun rebuild() {
         val enabledLists = mutex.withLock { _state.value.lists.filter { it.enabled } }
         val builder = FilterRules.Builder()
+        val ipBuilder = IpRules.Builder()
         for (l in enabledLists) {
             val f = file(l)
             if (!f.exists()) continue
             try {
+                if (l.ipList) {
+                    f.bufferedReader().useLines { lines -> lines.forEach { IpRules.parseLine(it)?.let(ipBuilder::add) } }
+                    continue
+                }
                 // on allowlists every rule allows, whatever its syntax
                 val onBlock: (String) -> Unit = if (l.allowList) builder::addAllowed else builder::addBlocked
                 f.bufferedReader().useLines { lines ->
@@ -340,6 +361,7 @@ object FilterListManager {
                 Logger.w(TAG, "${l.id}: read failed: ${e.message}")
             }
         }
+        ipMatcher = ipBuilder.build()
         val m = builder.build()
         matcher = m
         _state.update { it.copy(blockedDomains = m.blockedCount) }

@@ -17,6 +17,8 @@ data class FilterList(
     val lastModified: String = "",
     // every domain on the list is allowed instead of blocked
     val allowList: Boolean = false,
+    // a list of IPv4 addresses/networks instead of domains
+    val ipList: Boolean = false,
 ) {
     // edited in the app instead of downloaded
     val isLocal: Boolean get() = url.startsWith(LOCAL_PREFIX)
@@ -34,6 +36,7 @@ data class FilterList(
             .put("etag", etag)
             .put("lastModified", lastModified)
             .put("allowList", allowList)
+            .put("ipList", ipList)
 
     companion object {
         const val LOCAL_PREFIX = "local:"
@@ -53,6 +56,7 @@ data class FilterList(
                 etag = o.optString("etag"),
                 lastModified = o.optString("lastModified"),
                 allowList = o.optBoolean("allowList"),
+                ipList = o.optBoolean("ipList"),
             )
 
         fun listToJson(lists: List<FilterList>): String =
@@ -105,6 +109,22 @@ data class FilterList(
                     "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/doh-vpn-proxy-bypass-onlydomains.txt",
                     enabled = false,
                     builtIn = true,
+                ),
+                FilterList(
+                    "spamhaus-drop",
+                    "IP addresses: Spamhaus DROP (hijacked and criminal networks)",
+                    "https://www.spamhaus.org/drop/drop.txt",
+                    enabled = true,
+                    builtIn = true,
+                    ipList = true,
+                ),
+                FilterList(
+                    "firehol-level1",
+                    "IP addresses: FireHOL Level 1 (attacks and malware, stricter)",
+                    "https://raw.githubusercontent.com/firehol/blocklist-ipsets/master/firehol_level1.netset",
+                    enabled = false,
+                    builtIn = true,
+                    ipList = true,
                 ),
                 FilterList(
                     "adguard-dns",

@@ -26,6 +26,7 @@ import com.celzero.bravedns.util.Utilities.isAtleastQ
 import com.celzero.bravedns.util.handleFrostEffectIfNeeded
 import com.jayveerraj.privacyshield.allow.CsvShare
 import com.jayveerraj.privacyshield.filterlist.FilterListManager
+import com.jayveerraj.privacyshield.insights.Insights
 import dev.androidbroadcast.vbpd.viewBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -70,6 +71,14 @@ class TrackersActivity : BaseActivity(R.layout.activity_trackers) {
         b.trUpdateBtn.setOnClickListener { FilterListManager.updateNow() }
         b.trPeriodGroup.addOnButtonCheckedListener { _, _, isChecked -> if (isChecked) loadReport() }
         b.trShareBtn.setOnClickListener { shareReport() }
+        mapOf(
+            b.trAlertCountry to Insights.KEY_COUNTRY,
+            b.trAlertUpload to Insights.KEY_UPLOAD,
+            b.trAlertWeekly to Insights.KEY_WEEKLY,
+        ).forEach { (sw, key) ->
+            sw.isChecked = Insights.isOn(this, key)
+            sw.setOnCheckedChangeListener { _, on -> Insights.set(this, key, on) }
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {

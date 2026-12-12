@@ -95,6 +95,15 @@
                     android:textAppearance="?attr/textAppearanceBodyLarge"
                     android:textColor="?attr/colorOnSurface" />
 
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/fl_safesearch_switch"
+                    style="@style/CustomWidget.Material3.CompoundButton.MaterialSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/fl_safesearch"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnSurface" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/fl_exclude_btn"
                     style="@style/Widget.Material3.Button.TextButton"

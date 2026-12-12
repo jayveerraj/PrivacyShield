@@ -7,12 +7,19 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.core.app.NotificationManagerCompat
 import com.celzero.bravedns.R
+import com.celzero.bravedns.service.FirewallManager
+import com.jayveerraj.privacyshield.filterlist.FilterListManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /** Handles the "Allow once" and "Pause 5 min" buttons of [BlockNotifier]'s notifications. */
 class BlockNotificationReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_ALLOW = "com.jayveerraj.privacyshield.action.ALLOW_ONCE"
         const val ACTION_PAUSE = "com.jayveerraj.privacyshield.action.PAUSE_APP"
+        const val ACTION_BLOCK_APP = "com.jayveerraj.privacyshield.action.BLOCK_APP"
+        const val ACTION_EXCLUDE_APP = "com.jayveerraj.privacyshield.action.EXCLUDE_APP"
         private const val EXTRA_UID = "uid"
         private const val EXTRA_DOMAIN = "domain"
 
@@ -28,6 +35,30 @@ class BlockNotificationReceiver : BroadcastReceiver() {
         if (uid < 0) return
         TempAllowManager.init(context)
         when (intent.action) {
+            ACTION_BLOCK_APP -> {
+                val pending = goAsync()
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        FirewallManager.updateFirewallStatus(
+                            uid,
+                            FirewallManager.FirewallStatus.NONE,
+                            FirewallManager.ConnectionStatus.BOTH,
+                        )
+                    } finally {
+                        pending.finish()
+                    }
+                }
+                NotificationManagerCompat.from(context).cancel(NewAppNotifier.notificationId(uid))
+                Toast.makeText(context, R.string.na_blocked_done, Toast.LENGTH_LONG).show()
+                return
+            }
+            ACTION_EXCLUDE_APP -> {
+                FilterListManager.init(context)
+                FilterListManager.setExcludedApps(FilterListManager.state.value.excludedUids + uid)
+                NotificationManagerCompat.from(context).cancel(NewAppNotifier.notificationId(uid))
+                Toast.makeText(context, R.string.na_excluded_done, Toast.LENGTH_LONG).show()
+                return
+            }
             ACTION_ALLOW -> {
                 val domain = intent.getStringExtra(EXTRA_DOMAIN).orEmpty()
                 if (domain.isEmpty()) return

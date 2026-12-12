@@ -73,6 +73,9 @@ class FilterListsActivity : BaseActivity(R.layout.activity_filter_lists) {
         b.flUpdateBtn.setOnClickListener { FilterListManager.updateNow() }
         b.flAddBtn.setOnClickListener { showEditDialog(null) }
         b.flExcludeBtn.setOnClickListener { showExcludedApps() }
+        SafeSearch.init(this)
+        b.flSafesearchSwitch.isChecked = SafeSearch.isEnabled()
+        b.flSafesearchSwitch.setOnCheckedChangeListener { _, on -> SafeSearch.setEnabled(this, on) }
     }
 
     private fun showLocalEditor(list: FilterList) {

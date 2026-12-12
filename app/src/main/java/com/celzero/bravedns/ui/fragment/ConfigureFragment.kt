@@ -33,6 +33,15 @@ import com.celzero.bravedns.ui.activity.NetworkLogsActivity
 import com.celzero.bravedns.ui.activity.ProxySettingsActivity
 import com.celzero.bravedns.ui.activity.TunnelSettingsActivity
 import com.celzero.bravedns.util.Utilities
+import com.celzero.bravedns.database.DnsLogDAO
+import com.jayveerraj.privacyshield.insights.Summary
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.koin.android.ext.android.inject
+import java.text.NumberFormat
+import java.util.concurrent.TimeUnit
 import com.jayveerraj.privacyshield.allow.BlockedActivity
 import com.jayveerraj.privacyshield.filterlist.FilterListsActivity
 import com.jayveerraj.privacyshield.trackers.TrackersActivity
@@ -41,6 +50,7 @@ import dev.androidbroadcast.vbpd.viewBinding
 class ConfigureFragment : Fragment(R.layout.fragment_configure) {
 
     private val b by viewBinding(FragmentConfigureBinding::bind)
+    private val dnsLogDao by inject<DnsLogDAO>()
 
     private val miscSettingsResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -109,6 +119,10 @@ class ConfigureFragment : Fragment(R.layout.fragment_configure) {
             startActivity(BlockedActivity.getIntent(requireContext()))
         }
 
+        b.fsDashboardCard.setOnClickListener {
+            startActivity(TrackersActivity.getIntent(requireContext()))
+        }
+
         b.fsFirewallCard.setOnClickListener {
             // open firewall configuration
             startActivity(ScreenType.FIREWALL)
@@ -142,6 +156,38 @@ class ConfigureFragment : Fragment(R.layout.fragment_configure) {
         b.fsAdvancedCard.setOnClickListener {
             // open developer options configuration
             startActivity(ScreenType.ADVANCED)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshDashboard()
+    }
+
+    private fun refreshDashboard() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val s =
+                withContext(Dispatchers.IO) {
+                    try {
+                        Summary.compute(dnsLogDao, System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1))
+                    } catch (_: Exception) {
+                        null
+                    }
+                } ?: return@launch
+            if (s.lookups == 0) return@launch
+            val nf = NumberFormat.getInstance()
+            b.fsDashboardText.text =
+                getString(
+                    R.string.db_text,
+                    nf.format(s.blocked),
+                    nf.format(s.lookups),
+                    nf.format(s.trackerAttempts),
+                    nf.format(s.trackerApps),
+                )
+            if (s.topCompanies.isNotEmpty()) {
+                b.fsDashboardTop.text = getString(R.string.db_top, s.topCompanies.joinToString(", "))
+                b.fsDashboardTop.visibility = View.VISIBLE
+            }
         }
     }
 

@@ -31,6 +31,7 @@
     <string name="fl_local_domains">Domains, one per line</string>
     <string name="fl_local_help">Each domain also covers its subdomains. Lines starting with # are ignored.</string>
     <string name="fl_exclude_btn">Apps without ad blocking…</string>
+    <string name="fl_safesearch">Family mode: force SafeSearch on Google and Bing, and Restricted Mode on YouTube</string>
     <string name="fl_exclude_title">Don\'t block ads in these apps</string>
     <string name="fl_exclude_suggested">%1$s (banking/payments, often breaks)</string>
     <string-array name="fl_interval_labels">

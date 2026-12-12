@@ -15,6 +15,9 @@
  */
 package com.celzero.bravedns.service
 
+import com.jayveerraj.privacyshield.allow.TempAllowManager
+import com.jayveerraj.privacyshield.filterlist.FilterListManager
+
 import android.app.KeyguardManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -298,6 +301,12 @@ object TunFirewallManager : KoinComponent {
             when {
                 hasTrustedIp -> return FirewallRuleset.RULE2C
                 hasBlockedIp -> return FirewallRuleset.RULE2D
+            }
+
+            // IP blocklists act like global IP block rules; the user's own IP rules above win
+            if (!TempAllowManager.isPaused(uid) && ips.split(",").any { FilterListManager.isIpBlocked(it) }) {
+                logd("firewall($connId): ip on a blocklist, $uid, $ips")
+                return FirewallRuleset.RULE2D
             }
 
             // if any of the real ip is blocked then allow only if it is trusted,

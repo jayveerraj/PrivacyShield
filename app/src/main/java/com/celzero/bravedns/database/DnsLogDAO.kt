@@ -41,6 +41,12 @@ interface DnsLogDAO {
     )
     fun getBlockedSince(since: Long, limit: Int): List<DnsBlockedHit>
 
+    @Query(
+        "select count(*) as total, coalesce(sum(case when isBlocked = 1 then 1 else 0 end), 0) as blocked " +
+            "from DnsLogs where time > :since"
+    )
+    fun getCountsSince(since: Long): DnsCounts
+
     @Insert(onConflict = OnConflictStrategy.REPLACE) fun insert(dnsLog: DnsLog)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) fun insertBatch(dnsLogs: List<DnsLog>)
