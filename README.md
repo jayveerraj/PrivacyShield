@@ -11,14 +11,18 @@ Based on [RethinkDNS](https://github.com/celzero/rethink-app) by Celzero (Apache
 
 - Firewall per app (block Wi-Fi, mobile data, or both)
 - DNS-based ad and tracker blocking for all apps, no root needed
+- Filter lists (Configure → Filter lists): turn preset lists on or off, add any list by URL
+  (hosts, plain domains, `*.domain` or `||domain^` format), update now or automatically
+  (every 6 hours to every week, optionally only on Wi-Fi). A domain set to Trust in the domain
+  rules is never blocked, so a site that breaks can be unblocked.
 - Network log: which app connected to which domain/IP, when, and whether it was blocked
 - Encrypted DNS (DoH, DoT, DNSCrypt, ODoH) and optional WireGuard
 
 ## Roadmap
 
 1. Own repository, branding and signed builds (done)
-2. Filter list manager like 1DM: preset lists (EasyList, AdGuard, StevenBlack, HaGeZi), custom URLs, automatic updates
-3. App tracking protection: tracker company names per app (DuckDuckGo app tracker list)
+2. Filter lists (done): preset lists (AdGuard DNS, StevenBlack, EasyList, EasyPrivacy, HaGeZi, OISD, Peter Lowe, 1Hosts), custom URLs, automatic updates
+3. App tracking protection: tracker company names per app
 4. One log screen with "allow once" (temporary) and "always allow" buttons for sites that break
 
 ## Limits

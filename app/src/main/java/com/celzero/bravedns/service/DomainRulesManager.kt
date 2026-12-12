@@ -30,6 +30,7 @@ import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Utilities.isAtleastR
 import com.celzero.firestack.backend.Backend
 import com.celzero.firestack.backend.RadixTree
+import com.jayveerraj.privacyshield.filterlist.FilterListManager
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.net.MalformedURLException
@@ -273,6 +274,11 @@ object DomainRulesManager : KoinComponent {
         return when {
             hasTrustedDomain -> Pair(Status.TRUST, trustedDomain)
             hasBlockedDomain -> Pair(Status.BLOCK, blockedDomain)
+            // filter lists act like global block rules; the user's own rules above win
+            uid == Constants.UID_EVERYBODY -> {
+                val listed = domains.firstOrNull { FilterListManager.isBlocked(it) }
+                if (listed != null) Pair(Status.BLOCK, listed) else Pair(Status.NONE, "")
+            }
             else -> Pair(Status.NONE, "")
         }
     }

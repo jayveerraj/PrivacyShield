@@ -33,6 +33,7 @@ import com.celzero.bravedns.ui.activity.NetworkLogsActivity
 import com.celzero.bravedns.ui.activity.ProxySettingsActivity
 import com.celzero.bravedns.ui.activity.TunnelSettingsActivity
 import com.celzero.bravedns.util.Utilities
+import com.jayveerraj.privacyshield.filterlist.FilterListsActivity
 import dev.androidbroadcast.vbpd.viewBinding
 
 class ConfigureFragment : Fragment(R.layout.fragment_configure) {
@@ -92,6 +93,10 @@ class ConfigureFragment : Fragment(R.layout.fragment_configure) {
         b.fsDnsCard.setOnClickListener {
             // open dns configuration
             startActivity(ScreenType.DNS)
+        }
+
+        b.fsFilterListsCard.setOnClickListener {
+            startActivity(FilterListsActivity.getIntent(requireContext()))
         }
 
         b.fsFirewallCard.setOnClickListener {

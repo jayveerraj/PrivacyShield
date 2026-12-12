@@ -147,6 +147,9 @@
             android:name=".ui.activity.SmartDnsListActivity"
             android:finishOnTaskLaunch="true" />
         <activity
+            android:name="com.jayveerraj.privacyshield.filterlist.FilterListsActivity"
+            android:finishOnTaskLaunch="true" />
+        <activity
             android:name=".ui.activity.BlockFreeDnsActivity"
             android:finishOnTaskLaunch="true" />
         <activity

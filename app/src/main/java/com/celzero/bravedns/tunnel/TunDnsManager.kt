@@ -9,6 +9,7 @@ import com.celzero.bravedns.database.ConnectionTracker
 import com.celzero.bravedns.rpnproxy.RpnProxyManager
 import com.celzero.bravedns.service.ConnectionMonitor
 import com.celzero.bravedns.service.DomainRulesManager
+import com.jayveerraj.privacyshield.filterlist.FilterListManager
 import com.celzero.bravedns.service.FirewallManager
 import com.celzero.bravedns.service.FirewallRuleset
 import com.celzero.bravedns.service.IpRulesManager
@@ -436,7 +437,16 @@ object TunDnsManager: KoinComponent {
                         return opts
                     }
 
-                    DomainRulesManager.Status.BLOCK -> {} // taken care in onUpstreamAnswer
+                    DomainRulesManager.Status.BLOCK -> {
+                        // filter-list matches are answered as blocked right away, so apps
+                        // fail fast instead of waiting on a connection that will be dropped;
+                        // user-set global blocks are taken care in onUpstreamAnswer
+                        if (FilterListManager.isBlocked(fqdn) && DomainRulesManager.getDomainRule(fqdn, UID_EVERYBODY) == DomainRulesManager.Status.NONE) {
+                            val opts = makeDecision(uid, Pair(Backend.BlockAll, ""), fqdn, false, isIfaceCellular, ssid, BRANCH_GLOBAL_BLOCKED)
+                            logd("onQuery: fid: $fid, makeDecision(filter-list-blocked) for $fqdn")
+                            return opts
+                        }
+                    }
 
                     DomainRulesManager.Status.NONE -> {}
                 }

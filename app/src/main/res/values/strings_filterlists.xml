@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fl_title">Filter lists</string>
+    <string name="fl_card_desc">Block ads and trackers in all apps with public filter lists</string>
+    <string name="fl_desc">Domains on these lists are blocked for every app. A domain you set to Trust in the domain rules is never blocked, so you can unblock a site that breaks.</string>
+    <string name="fl_master">Block domains from filter lists</string>
+    <string name="fl_auto_update">Auto-update</string>
+    <string name="fl_wifi_only">Update only on Wi-Fi</string>
+    <string name="fl_update_now">Update now</string>
+    <string name="fl_add">Add list</string>
+    <string name="fl_edit">Edit list</string>
+    <string name="fl_delete">Delete</string>
+    <string name="fl_name">Name</string>
+    <string name="fl_url">URL of the list</string>
+    <string name="fl_url_hint">Hosts, domains or ad-blocker (||domain^) format</string>
+    <string name="fl_save">Save</string>
+    <string name="fl_cancel">Cancel</string>
+    <string name="fl_invalid_url">Enter an http:// or https:// address</string>
+    <string name="fl_updating">Updating…</string>
+    <string name="fl_summary">%1$s domains blocked</string>
+    <string name="fl_summary_last_run">%1$s domains blocked · checked %2$s</string>
+    <string name="fl_not_downloaded">Not downloaded yet</string>
+    <string name="fl_rules_updated">%1$s rules · updated %2$s</string>
+    <string name="fl_error">Last update failed: %1$s</string>
+    <string name="fl_preset">Preset</string>
+    <string name="fl_custom">Custom</string>
+    <string name="fl_delete_confirm">Delete \"%1$s\"?</string>
+    <string-array name="fl_interval_labels">
+        <item>Off</item>
+        <item>Every 6 hours</item>
+        <item>Every 12 hours</item>
+        <item>Every day</item>
+        <item>Every 3 days</item>
+        <item>Every week</item>
+    </string-array>
+</resources>

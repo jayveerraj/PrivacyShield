@@ -25,6 +25,9 @@ jobs:
         cache: gradle
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
+    # Only this app's own tests; the release variant shares its compiled code with the APK build.
+    - name: Run unit tests
+      run: ./gradlew :app:testFdroidFullReleaseUnitTest --tests "com.jayveerraj.*"
 
     # The de-googled "fdroid" flavor is built: no Firebase, no Play billing.
     # Only release builds are made: minified, without logging, and never debuggable.
