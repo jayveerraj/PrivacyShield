@@ -9,32 +9,37 @@ Based on [RethinkDNS](https://github.com/celzero/rethink-app) by Celzero (Apache
 
 ## Features
 
-- Firewall per app (block Wi-Fi, mobile data, or both)
-- DNS-based ad and tracker blocking for all apps, no root needed
-- Filter lists (Configure → Filter lists): turn preset lists on or off, add any list by URL
-  (hosts, plain domains, `*.domain` or `||domain^` format), update now or automatically
-  (every 6 hours to every week, optionally only on Wi-Fi).
-- App trackers (Configure → App trackers): blocks known tracking companies inside apps, shows
-  which apps tried to contact which companies (last 24 hours or 7 days, from the DNS log), and
-  lets you turn tracker blocking off for a single app that stops working. Strict mode also
-  blocks advertising and analytics trackers known from websites.
-- Blocked requests (Configure → Blocked requests): everything blocked recently, newest first,
-  searchable by app or domain. **Allow once** lets a domain through for 5 minutes or 1 hour, in
-  one app or in all apps, and wins over every list and rule. **Always allow** adds a permanent
-  Trust rule, for one app or all apps.
-- Block notifications: a quiet notification per app (at most once a minute) when something is
-  blocked, with **Allow once** (the latest blocked domain, 5 minutes) and **Pause 5 min**
-  (everything in that app). Can be turned off on the Blocked requests screen.
-- Network log: which app connected to which domain/IP, when, and whether it was blocked
-- Encrypted DNS (DoH, DoT, DNSCrypt, ODoH) and optional WireGuard
+**Blocking**
+- Firewall per app (block Wi-Fi, mobile data, or both) and encrypted DNS (default: Quad9 over DoH)
+- Filter lists (Configure → Filter lists): preset lists, any list by URL (hosts, plain domains,
+  `*.domain`, `||domain^`, or IPv4 address lists), automatic updates (6 hours to weekly, optionally Wi-Fi only)
+- My blocklist / My allowlist, edited in the app; allowlists (including the presets that fix
+  shopping links and link shorteners) also override tracker blocking
+- Apps without ad blocking: banking and payment apps are suggested first
+- Stops browsers and apps bypassing the lists with their own encrypted DNS
+- CNAME uncloaking: a tracker hidden behind a site's own subdomain is blocked too
+- IP blocklists: Spamhaus DROP on by default, FireHOL Level 1 optional; private networks are never blocked
+- Family mode: enforced SafeSearch on Google and Bing, Restricted Mode on YouTube
+- App trackers (Configure → App trackers): blocks known tracking companies in every app, with
+  per-app exceptions; strict mode, also automatic on Wi-Fi networks you haven't trusted
 
-## Roadmap
+**When something breaks**
+- Blocked requests: everything blocked recently, searchable; **Allow once** (5 minutes or 1 hour,
+  one app or all apps, wins over every list and rule) and **Always allow** (permanent Trust rule)
+- Quiet notification per app when something is blocked, with **Allow once** and **Pause 5 min**
+- Quick Settings tile and home screen widget: pause all blocking for 5 minutes
 
-1. Own repository, branding and signed builds (done)
-2. Filter lists (done): preset lists (AdGuard DNS, StevenBlack, EasyList, EasyPrivacy, HaGeZi, OISD, Peter Lowe, 1Hosts), custom URLs, automatic updates
-3. App tracking protection (done): tracker company names per app, per-app exceptions
-4. Blocked requests with "allow once" (temporary) and "always allow" (done)
+**Seeing what apps do**
+- Last 24 hours dashboard on the Configure screen
+- Which apps contacted which tracking companies (24 hours or 7 days), shareable as CSV
+- App scan: tracking code built into installed apps and the sensitive permissions they have, as a grade
+- Alerts: an app contacting a new country, an app uploading more than 100 MB a day, weekly summary
+- New app notification with **Block internet** and **Don't block ads**
+- Network log of every connection
 
+**Upkeep**
+- Checks this repository once a day for a newer signed build
+- App backup includes all PrivacyShield settings and your own lists
 ## Limits
 
 - Ads served from the same domain as the content (for example YouTube) cannot be blocked this way.
@@ -57,5 +62,7 @@ Not included in this repository; the app downloads them from their publishers an
 - Filter lists: each list's own license (shown on its website).
 - App tracker list: [tracker-blocklists](https://github.com/duckduckgo/tracker-blocklists) by Duck Duck Go, Inc., CC BY-NC-SA 4.0.
 - Web tracker list: [disconnect-tracking-protection](https://github.com/disconnectme/disconnect-tracking-protection) by Disconnect, Inc., CC BY-NC-SA 4.0.
+- Tracker code signatures for the app scan: [Exodus Privacy](https://reports.exodus-privacy.eu.org/en/trackers/).
+- IP lists: [Spamhaus DROP](https://www.spamhaus.org/blocklists/do-not-route-or-peer/) and [FireHOL](https://github.com/firehol/blocklist-ipsets), under their own terms.
 
 Both tracker lists are non-commercial: PrivacyShield must stay free and without ads while it uses them.
