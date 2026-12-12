@@ -33,6 +33,7 @@ import com.celzero.bravedns.ui.activity.NetworkLogsActivity
 import com.celzero.bravedns.ui.activity.ProxySettingsActivity
 import com.celzero.bravedns.ui.activity.TunnelSettingsActivity
 import com.celzero.bravedns.util.Utilities
+import com.jayveerraj.privacyshield.allow.BlockedActivity
 import com.jayveerraj.privacyshield.filterlist.FilterListsActivity
 import com.jayveerraj.privacyshield.trackers.TrackersActivity
 import dev.androidbroadcast.vbpd.viewBinding
@@ -102,6 +103,10 @@ class ConfigureFragment : Fragment(R.layout.fragment_configure) {
 
         b.fsTrackersCard.setOnClickListener {
             startActivity(TrackersActivity.getIntent(requireContext()))
+        }
+
+        b.fsBlockedCard.setOnClickListener {
+            startActivity(BlockedActivity.getIntent(requireContext()))
         }
 
         b.fsFirewallCard.setOnClickListener {

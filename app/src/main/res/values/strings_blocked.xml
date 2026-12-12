@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bl_title">Blocked requests</string>
+    <string name="bl_card_desc">A site or app not working? Allow what was blocked, once or always</string>
+    <string name="bl_desc">Everything blocked recently, newest first. If a site or app stops working, find it here and allow the blocked domain once (for a few minutes) or always.</string>
+    <string name="bl_temp_title">Allowed for now</string>
+    <string name="bl_search">Search app or domain</string>
+    <string name="bl_period_hour">Last hour</string>
+    <string name="bl_period_day">24 hours</string>
+    <string name="bl_period_week">7 days</string>
+    <string name="bl_summary">%1$s blocked domains</string>
+    <string name="bl_empty">Nothing was blocked in this period.</string>
+    <string name="bl_meta">%1$s times · %2$s</string>
+    <string name="bl_allow_once">Allow once</string>
+    <string name="bl_allow_always">Always allow</string>
+    <string name="bl_reason_tracker">App tracker · %1$s</string>
+    <string name="bl_reason_filter">Filter list</string>
+    <string name="bl_reason_other">Blocklist or rule</string>
+    <string name="bl_state_temp">Allowed for now</string>
+    <string name="bl_state_always">Always allowed</string>
+    <string name="bl_once_app_5">5 minutes, only in %1$s</string>
+    <string name="bl_once_app_60">1 hour, only in %1$s</string>
+    <string name="bl_once_all_5">5 minutes, in all apps</string>
+    <string name="bl_once_all_60">1 hour, in all apps</string>
+    <string name="bl_always_app">Only in %1$s</string>
+    <string name="bl_always_all">In all apps</string>
+    <string name="bl_done">Allowed. Reload the page or reopen the app.</string>
+    <string name="bl_all_apps">All apps</string>
+    <string name="bl_min_left">%1$d min left</string>
+    <string name="bl_remove">Remove</string>
+    <string name="bl_unknown_app">Unknown app</string>
+</resources>

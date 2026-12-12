@@ -13,12 +13,15 @@ Based on [RethinkDNS](https://github.com/celzero/rethink-app) by Celzero (Apache
 - DNS-based ad and tracker blocking for all apps, no root needed
 - Filter lists (Configure → Filter lists): turn preset lists on or off, add any list by URL
   (hosts, plain domains, `*.domain` or `||domain^` format), update now or automatically
-  (every 6 hours to every week, optionally only on Wi-Fi). A domain set to Trust in the domain
-  rules is never blocked, so a site that breaks can be unblocked.
+  (every 6 hours to every week, optionally only on Wi-Fi).
 - App trackers (Configure → App trackers): blocks known tracking companies inside apps, shows
   which apps tried to contact which companies (last 24 hours or 7 days, from the DNS log), and
   lets you turn tracker blocking off for a single app that stops working. Strict mode also
   blocks advertising and analytics trackers known from websites.
+- Blocked requests (Configure → Blocked requests): everything blocked recently, newest first,
+  searchable by app or domain. **Allow once** lets a domain through for 5 minutes or 1 hour, in
+  one app or in all apps, and wins over every list and rule. **Always allow** adds a permanent
+  Trust rule, for one app or all apps.
 - Network log: which app connected to which domain/IP, when, and whether it was blocked
 - Encrypted DNS (DoH, DoT, DNSCrypt, ODoH) and optional WireGuard
 
@@ -27,7 +30,7 @@ Based on [RethinkDNS](https://github.com/celzero/rethink-app) by Celzero (Apache
 1. Own repository, branding and signed builds (done)
 2. Filter lists (done): preset lists (AdGuard DNS, StevenBlack, EasyList, EasyPrivacy, HaGeZi, OISD, Peter Lowe, 1Hosts), custom URLs, automatic updates
 3. App tracking protection (done): tracker company names per app, per-app exceptions
-4. One log screen with "allow once" (temporary) and "always allow" buttons for sites that break
+4. Blocked requests with "allow once" (temporary) and "always allow" (done)
 
 ## Limits
 

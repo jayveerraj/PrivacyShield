@@ -34,6 +34,13 @@ interface DnsLogDAO {
     )
     fun getDomainHitsSince(since: Long): List<DnsDomainHit>
 
+    // newest blocked lookups per app and domain, for the blocked requests screen
+    @Query(
+        "select uid, packageName, appName, queryStr, count(*) as hits, max(time) as lastTime from DnsLogs " +
+            "where isBlocked = 1 and time > :since group by uid, queryStr order by lastTime desc limit :limit"
+    )
+    fun getBlockedSince(since: Long, limit: Int): List<DnsBlockedHit>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE) fun insert(dnsLog: DnsLog)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) fun insertBatch(dnsLogs: List<DnsLog>)

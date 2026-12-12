@@ -29,6 +29,7 @@ import com.celzero.bravedns.util.GoReportingHandler
 import com.celzero.bravedns.util.Utilities
 import androidx.work.Configuration
 import com.celzero.bravedns.service.ProxyManager
+import com.jayveerraj.privacyshield.allow.TempAllowManager
 import com.jayveerraj.privacyshield.filterlist.FilterListManager
 import com.jayveerraj.privacyshield.trackers.TrackerManager
 import kotlinx.coroutines.CoroutineScope
@@ -85,6 +86,7 @@ class RethinkDnsApplication : Application(), Configuration.Provider {
         }
         FilterListManager.init(this)
         TrackerManager.init(this)
+        TempAllowManager.init(this)
         // app-to-proxy assignments are read by many screens; don't wait for the vpn to load them
         appScope.launch { ProxyManager.ensureLoaded() }
     }

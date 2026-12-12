@@ -2,7 +2,7 @@
 <resources>
     <string name="fl_title">Filter lists</string>
     <string name="fl_card_desc">Block ads and trackers in all apps with public filter lists</string>
-    <string name="fl_desc">Domains on these lists are blocked for every app. A domain you set to Trust in the domain rules is never blocked, so you can unblock a site that breaks.</string>
+    <string name="fl_desc">Domains on these lists are blocked for every app. If a site or app breaks, allow the blocked domain once or always in Configure → Blocked requests.</string>
     <string name="fl_master">Block domains from filter lists</string>
     <string name="fl_auto_update">Auto-update</string>
     <string name="fl_wifi_only">Update only on Wi-Fi</string>

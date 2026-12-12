@@ -30,6 +30,7 @@ import com.celzero.bravedns.util.Constants
 import com.celzero.bravedns.util.Utilities.isAtleastR
 import com.celzero.firestack.backend.Backend
 import com.celzero.firestack.backend.RadixTree
+import com.jayveerraj.privacyshield.allow.TempAllowManager
 import com.jayveerraj.privacyshield.filterlist.FilterListManager
 import com.jayveerraj.privacyshield.trackers.TrackerManager
 import org.koin.core.component.KoinComponent
@@ -250,6 +251,9 @@ object DomainRulesManager : KoinComponent {
             return Pair(Status.NONE, "")
         }
 
+        // "allow once" wins over every rule and list, including the user's own block rules
+        domains.firstOrNull { TempAllowManager.isAllowed(uid, it) }?.let { return Pair(Status.TRUST, it) }
+
         var hasTrustedDomain = false
         var trustedDomain = ""
         var hasBlockedDomain = false
@@ -336,6 +340,7 @@ object DomainRulesManager : KoinComponent {
             return false
         }
         val domain = d.lowercase(Locale.ROOT)
+        if (TempAllowManager.isAllowed(Constants.UID_EVERYBODY, domain)) return true
         val res = trustedTrie.hasAny(domain)
         Logger.d(LOG_TAG_DNS, "DomainRulesManager.isDomainTrusted($domain) result=$res, time: ${elapsedRealtime() - st} ms")
         return res
