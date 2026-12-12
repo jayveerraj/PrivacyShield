@@ -85,6 +85,29 @@ class TrackersActivity : BaseActivity(R.layout.activity_trackers) {
                 TrackerManager.state.collect { renderSettings(it) }
             }
         }
+        NetworkProfile.init(this)
+        b.trWifiSwitch.setOnCheckedChangeListener { _, on -> NetworkProfile.setEnabled(on) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                NetworkProfile.state.collect { renderWifi(it) }
+            }
+        }
+    }
+
+    private fun renderWifi(s: NetworkProfile.State) {
+        b.trWifiSwitch.isChecked = s.enabled
+        val ssid = s.ssid
+        if (ssid == null) {
+            b.trWifiStatus.text = getString(R.string.tr_wifi_unknown)
+            b.trWifiTrust.visibility = View.GONE
+            return
+        }
+        val trusted = ssid in s.trusted
+        b.trWifiStatus.text =
+            getString(R.string.tr_wifi_current, ssid, getString(if (trusted) R.string.tr_wifi_trusted else R.string.tr_wifi_untrusted))
+        b.trWifiTrust.visibility = View.VISIBLE
+        b.trWifiTrust.text = getString(if (trusted) R.string.tr_wifi_untrust else R.string.tr_wifi_trust)
+        b.trWifiTrust.setOnClickListener { NetworkProfile.setTrusted(ssid, !trusted) }
     }
 
     override fun onResume() {

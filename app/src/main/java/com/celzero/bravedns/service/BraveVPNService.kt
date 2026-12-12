@@ -16,6 +16,8 @@
  */
 package com.celzero.bravedns.service
 
+import com.jayveerraj.privacyshield.trackers.NetworkProfile
+
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.ForegroundServiceStartNotAllowedException
@@ -2506,6 +2508,7 @@ class BraveVPNService : VpnService(), ConnectionMonitor.NetworkListener, Network
                 Logger.w(LOG_TAG_VPN, "onNetworkChange: ignoring stale network change, prev: ${prev?.lastUpdated}, new: ${networks.lastUpdated}")
                 return@withContext
             }
+            NetworkProfile.onNetwork(networks.activeSsid)
 
             val prevSize = (prev?.ipv4Net?.size ?: 0) + (prev?.ipv6Net?.size ?: 0)
             val currSize = networks.ipv4Net.size + networks.ipv6Net.size

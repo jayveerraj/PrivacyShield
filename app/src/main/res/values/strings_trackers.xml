@@ -17,4 +17,11 @@
     <string name="tr_block_for_app">Block trackers for this app</string>
     <string name="tr_exempt_hint">Turn off if this app stops working. Its trackers will still be shown here.</string>
     <string name="tr_unknown_app">Unknown app (uid %1$d)</string>
+    <string name="tr_wifi">Strict mode on Wi-Fi networks I haven\'t trusted (public Wi-Fi)</string>
+    <string name="tr_wifi_current">Current Wi-Fi: %1$s (%2$s)</string>
+    <string name="tr_wifi_trusted">trusted</string>
+    <string name="tr_wifi_untrusted">not trusted, strict mode on</string>
+    <string name="tr_wifi_unknown">Wi-Fi name not visible. Android shows it only if PrivacyShield has location permission.</string>
+    <string name="tr_wifi_trust">Trust this Wi-Fi</string>
+    <string name="tr_wifi_untrust">Stop trusting</string>
 </resources>

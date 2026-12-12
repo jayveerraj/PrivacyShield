@@ -43,6 +43,7 @@ import org.koin.android.ext.android.inject
 import java.text.NumberFormat
 import java.util.concurrent.TimeUnit
 import com.jayveerraj.privacyshield.allow.BlockedActivity
+import com.jayveerraj.privacyshield.appscan.AppScanActivity
 import com.jayveerraj.privacyshield.filterlist.FilterListsActivity
 import com.jayveerraj.privacyshield.trackers.TrackersActivity
 import dev.androidbroadcast.vbpd.viewBinding
@@ -121,6 +122,10 @@ class ConfigureFragment : Fragment(R.layout.fragment_configure) {
 
         b.fsDashboardCard.setOnClickListener {
             startActivity(TrackersActivity.getIntent(requireContext()))
+        }
+
+        b.fsAppscanCard.setOnClickListener {
+            startActivity(AppScanActivity.getIntent(requireContext()))
         }
 
         b.fsFirewallCard.setOnClickListener {

@@ -35,6 +35,7 @@ import com.jayveerraj.privacyshield.insights.Insights
 import com.jayveerraj.privacyshield.allow.TempAllowManager
 import com.jayveerraj.privacyshield.filterlist.FilterListManager
 import com.jayveerraj.privacyshield.filterlist.SafeSearch
+import com.jayveerraj.privacyshield.trackers.NetworkProfile
 import com.jayveerraj.privacyshield.trackers.TrackerManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -95,6 +96,7 @@ class RethinkDnsApplication : Application(), Configuration.Provider {
         TrackerManager.init(this)
         TempAllowManager.init(this)
         SafeSearch.init(this)
+        NetworkProfile.init(this)
         // app-to-proxy assignments are read by many screens; don't wait for the vpn to load them
         appScope.launch { ProxyManager.ensureLoaded() }
     }

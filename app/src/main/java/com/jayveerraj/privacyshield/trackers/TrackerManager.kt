@@ -94,7 +94,7 @@ object TrackerManager {
         if (!enabled || uid in exempt) return false
         val t = lookup(fqdn) ?: return false
         if (FilterListManager.isAllowListed(fqdn)) return false
-        return t.block || (strict && t.category in STRICT_CATEGORIES)
+        return t.block || ((strict || NetworkProfile.strictNow()) && t.category in STRICT_CATEGORIES)
     }
 
     fun setEnabled(on: Boolean) {

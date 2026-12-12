@@ -25,4 +25,18 @@
     <string name="db_text">%1$s of %2$s requests blocked · %3$s tracking attempts from %4$s apps</string>
     <string name="db_top">Most tracked: %1$s</string>
     <string name="db_empty">No activity yet. Turn on protection and use your apps.</string>
+    <string name="as_title">App scan</string>
+    <string name="as_card_desc">Find tracking code and risky permissions in your installed apps</string>
+    <string name="as_desc">Looks inside every installed app for code from tracking companies (using the Exodus Privacy tracker signatures) and lists the sensitive permissions it was given. Worst apps first. Tap an app to change its permissions.</string>
+    <string name="as_scan">Scan again</string>
+    <string name="as_scanning">Scanning installed apps…</string>
+    <string name="as_summary">%1$d apps scanned, %2$d contain trackers (%3$d in total)</string>
+    <string name="as_no_trackers">No known trackers</string>
+    <string name="as_trackers">%1$d trackers: %2$s</string>
+    <string name="as_no_perms">No sensitive permissions</string>
+    <string name="as_perms">Allowed: %1$s</string>
+    <string name="wg_desc">Requests blocked today, with a button to pause blocking</string>
+    <string name="wg_blocked_today">blocked today</string>
+    <string name="wg_paused">blocking paused</string>
+    <string name="wg_resume">Resume</string>
 </resources>

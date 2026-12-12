@@ -155,9 +155,23 @@
         <activity
             android:name="com.jayveerraj.privacyshield.allow.BlockedActivity"
             android:finishOnTaskLaunch="true" />
+        <activity
+            android:name="com.jayveerraj.privacyshield.appscan.AppScanActivity"
+            android:finishOnTaskLaunch="true" />
         <receiver
             android:name="com.jayveerraj.privacyshield.allow.BlockNotificationReceiver"
             android:exported="false" />
+        <receiver
+            android:name="com.jayveerraj.privacyshield.allow.PrivacyWidget"
+            android:exported="false"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/privacy_widget_info" />
+        </receiver>
         <service
             android:name="com.jayveerraj.privacyshield.allow.PauseTileService"
             android:exported="true"

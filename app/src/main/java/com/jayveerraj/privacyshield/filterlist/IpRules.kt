@@ -70,6 +70,8 @@ object IpRules {
         val token = raw.substringBefore('#').substringBefore(';').trim().split(' ', '\t').firstOrNull().orEmpty()
         if (token.isEmpty()) return null
         val r = parseCidr(token) ?: return null
+        // a list entry wider than /8 is a mistake, not a network to block
+        if (r.last - r.first + 1 > (1L shl 24)) return null
         if (RESERVED.any { it.first <= r.last && r.first <= it.last }) return null
         return r
     }
@@ -78,7 +80,7 @@ object IpRules {
         val slash = s.indexOf('/')
         val ip = parseIp(if (slash < 0) s else s.substring(0, slash)) ?: return null
         val bits = if (slash < 0) 32 else s.substring(slash + 1).toIntOrNull() ?: return null
-        if (bits !in 8..32) return null
+        if (bits !in 0..32) return null
         val size = 1L shl (32 - bits)
         val start = ip and (size - 1).inv() and 0xFFFFFFFFL
         return start..(start + size - 1)

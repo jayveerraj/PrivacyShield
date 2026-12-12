@@ -15,7 +15,7 @@ import java.io.File
 object PrivacyShieldBackup {
     private const val TAG = "PsBackup"
     const val FILE_NAME = "privacyshield.json"
-    private val PREF_FILES = listOf("filter_lists", "trackers", "block_notifier", "safe_search")
+    private val PREF_FILES = listOf("filter_lists", "trackers", "block_notifier", "safe_search", "net_profile")
     private val LOCAL_LISTS = listOf(FilterList.MY_BLOCKLIST, FilterList.MY_ALLOWLIST)
 
     /** Writes the backup file into [dir]; returns it, or null on failure. */
