@@ -290,7 +290,16 @@ object DomainRulesManager : KoinComponent {
                     domains.firstOrNull {
                         TrackerManager.isBlocked(uid, it) && status(it, Constants.UID_EVERYBODY) != Status.TRUST
                     }
-                if (tracker != null) Pair(Status.BLOCK, tracker) else Pair(Status.NONE, "")
+                if (tracker != null) return Pair(Status.BLOCK, tracker)
+                // apps excluded from ad blocking skip filter-list blocks, but not the user's global rules
+                if (FilterListManager.isExcludedApp(uid)) {
+                    val listed =
+                        domains.firstOrNull {
+                            FilterListManager.isBlocked(it) && status(it, Constants.UID_EVERYBODY) == Status.NONE
+                        }
+                    if (listed != null) return Pair(Status.TRUST, listed)
+                }
+                Pair(Status.NONE, "")
             }
         }
     }

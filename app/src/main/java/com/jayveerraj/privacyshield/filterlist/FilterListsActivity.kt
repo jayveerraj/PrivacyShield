@@ -25,7 +25,9 @@ import com.celzero.bravedns.util.Utilities.isAtleastQ
 import com.celzero.bravedns.util.handleFrostEffectIfNeeded
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dev.androidbroadcast.vbpd.viewBinding
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
 import java.text.NumberFormat
 
@@ -70,6 +72,47 @@ class FilterListsActivity : BaseActivity(R.layout.activity_filter_lists) {
         b.flIntervalRow.setOnClickListener { showIntervalDialog() }
         b.flUpdateBtn.setOnClickListener { FilterListManager.updateNow() }
         b.flAddBtn.setOnClickListener { showEditDialog(null) }
+        b.flExcludeBtn.setOnClickListener { showExcludedApps() }
+    }
+
+    private fun showLocalEditor(list: FilterList) {
+        val d = DialogFilterListBinding.inflate(layoutInflater)
+        // reuses the add-list dialog: the name field is hidden, the URL field holds the domains
+        d.flDialogNameLayout.visibility = View.GONE
+        d.flDialogUrlLayout.hint = getString(R.string.fl_local_domains)
+        d.flDialogUrlLayout.helperText = getString(R.string.fl_local_help)
+        d.flDialogUrl.inputType =
+            android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        d.flDialogUrl.maxLines = 12
+        d.flDialogUrl.minLines = 6
+        d.flDialogUrl.setText(FilterListManager.readLocal(list.id))
+        MaterialAlertDialogBuilder(this)
+            .setTitle(list.name)
+            .setView(d.root)
+            .setPositiveButton(R.string.fl_save) { _, _ ->
+                FilterListManager.saveLocal(list.id, d.flDialogUrl.text?.toString().orEmpty())
+            }
+            .setNegativeButton(R.string.fl_cancel, null)
+            .show()
+    }
+
+    private fun showExcludedApps() {
+        lifecycleScope.launch {
+            val apps = withContext(Dispatchers.IO) { InstalledApps.load(this@FilterListsActivity) }
+            val excluded = FilterListManager.state.value.excludedUids.toMutableSet()
+            val labels =
+                apps.map { if (it.suggested) getString(R.string.fl_exclude_suggested, it.label) else it.label }
+            val checked = apps.map { it.uid in excluded }.toBooleanArray()
+            MaterialAlertDialogBuilder(this@FilterListsActivity)
+                .setTitle(R.string.fl_exclude_title)
+                .setMultiChoiceItems(labels.toTypedArray(), checked) { _, which, isChecked ->
+                    if (isChecked) excluded += apps[which].uid else excluded -= apps[which].uid
+                }
+                .setPositiveButton(R.string.fl_save) { _, _ -> FilterListManager.setExcludedApps(excluded) }
+                .setNegativeButton(R.string.fl_cancel, null)
+                .show()
+        }
     }
 
     private fun render(s: FilterListManager.State) {
@@ -97,8 +140,17 @@ class FilterListsActivity : BaseActivity(R.layout.activity_filter_lists) {
         for (list in s.lists) {
             val item = ItemFilterListBinding.inflate(inflater, b.flListContainer, false)
             item.flItemName.text = list.name
-            item.flItemUrl.text = list.url
+            item.flItemUrl.text = if (list.isLocal) getString(R.string.fl_local_hint) else list.url
             when {
+                list.isLocal -> {
+                    item.flItemStatus.text =
+                        if (list.ruleCount == 0) {
+                            getString(R.string.fl_local_empty)
+                        } else {
+                            getString(R.string.fl_rules, NumberFormat.getInstance().format(list.ruleCount))
+                        }
+                    item.flItemStatus.setTextColor(normalColor)
+                }
                 list.lastError.isNotEmpty() -> {
                     item.flItemStatus.text = getString(R.string.fl_error, list.lastError)
                     item.flItemStatus.setTextColor(errorColor)
@@ -121,7 +173,7 @@ class FilterListsActivity : BaseActivity(R.layout.activity_filter_lists) {
             item.flItemSwitch.setOnCheckedChangeListener { _, checked ->
                 FilterListManager.setListEnabled(list.id, checked)
             }
-            item.root.setOnClickListener { showListActions(list) }
+            item.root.setOnClickListener { if (list.isLocal) showLocalEditor(list) else showListActions(list) }
             b.flListContainer.addView(item.root)
         }
     }

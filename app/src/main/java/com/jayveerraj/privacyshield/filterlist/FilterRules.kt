@@ -24,6 +24,19 @@ object FilterRules {
     class Matcher(private val blocked: LongArray, private val allowed: LongArray) {
         val blockedCount: Int get() = blocked.size
 
+        // true when an allow rule covers the domain or one of its parent domains
+        fun isAllowed(fqdn: String): Boolean {
+            if (allowed.isEmpty()) return false
+            val d = normalize(fqdn) ?: return false
+            var start = 0
+            while (true) {
+                val dot = d.indexOf('.', start)
+                if (dot < 0) return false
+                if (allowed.binarySearch(hash(d, start)) >= 0) return true
+                start = dot + 1
+            }
+        }
+
         // checks the domain and each parent domain, but never the bare top-level domain
         fun isBlocked(fqdn: String): Boolean {
             if (blocked.isEmpty()) return false

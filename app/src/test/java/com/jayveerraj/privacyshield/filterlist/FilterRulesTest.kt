@@ -72,6 +72,13 @@ class FilterRulesTest {
     }
 
     @Test
+    fun allowCheckCoversSubdomains() {
+        val m = matcherOf("||ads.example.com^", "@@||cdn.example.com^")
+        assertTrue(m.isAllowed("img.cdn.example.com"))
+        assertFalse(m.isAllowed("ads.example.com"))
+    }
+
+    @Test
     fun deduplicatesAcrossLists() {
         val m = matcherOf("ads.example.com", "0.0.0.0 ads.example.com", "||ads.example.com^")
         assertEquals(1, m.blockedCount)

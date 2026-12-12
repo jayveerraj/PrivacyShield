@@ -40,6 +40,7 @@ object FilterListManager {
     private const val KEY_INTERVAL_HOURS = "interval_hours"
     private const val KEY_WIFI_ONLY = "wifi_only"
     private const val KEY_LAST_UPDATE_RUN = "last_update_run"
+    private const val KEY_EXCLUDED = "excluded_uids"
     private const val PERIODIC_WORK = "filter_list_update"
     private const val ONE_TIME_WORK = "filter_list_update_now"
     private const val MAX_DOWNLOAD_BYTES = 64L * 1024 * 1024
@@ -55,6 +56,7 @@ object FilterListManager {
         val blockedDomains: Int = 0,
         val updating: Boolean = false,
         val lastUpdateRun: Long = 0L,
+        val excludedUids: Set<Int> = emptySet(),
     )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -64,6 +66,7 @@ object FilterListManager {
 
     @Volatile private var matcher: FilterRules.Matcher = FilterRules.Matcher.EMPTY
     @Volatile private var enabled = true
+    @Volatile private var excluded: Set<Int> = emptySet()
 
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state.asStateFlow()
@@ -73,6 +76,7 @@ object FilterListManager {
         appContext = context.applicationContext
         prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         enabled = prefs.getBoolean(KEY_ENABLED, true)
+        excluded = prefs.getStringSet(KEY_EXCLUDED, emptySet()).orEmpty().mapNotNull { it.toIntOrNull() }.toSet()
         val lists = mergeWithPresets(readLists())
         _state.value =
             State(
@@ -81,13 +85,14 @@ object FilterListManager {
                 intervalHours = prefs.getInt(KEY_INTERVAL_HOURS, DEFAULT_INTERVAL_HOURS),
                 wifiOnly = prefs.getBoolean(KEY_WIFI_ONLY, false),
                 lastUpdateRun = prefs.getLong(KEY_LAST_UPDATE_RUN, 0L),
+                excludedUids = excluded,
             )
         saveLists(lists)
         schedule()
         scope.launch {
             rebuild()
             // first start, or a list was enabled offline: fetch what is missing
-            if (lists.any { it.enabled && !file(it).exists() }) updateNow()
+            if (lists.any { it.enabled && !it.isLocal && !file(it).exists() }) updateNow()
         }
     }
 
@@ -96,6 +101,41 @@ object FilterListManager {
         if (!enabled || fqdn.isNullOrEmpty()) return false
         return matcher.isBlocked(fqdn)
     }
+
+    /** True when an enabled allowlist (or an exception rule) covers [fqdn]. */
+    fun isAllowListed(fqdn: String?): Boolean {
+        if (!enabled || fqdn.isNullOrEmpty()) return false
+        return matcher.isAllowed(fqdn)
+    }
+
+    /** True when the user turned off filter-list blocking for the app with [uid]. */
+    fun isExcludedApp(uid: Int): Boolean = uid in excluded
+
+    fun setExcludedApps(uids: Set<Int>) {
+        excluded = uids
+        prefs.edit().putStringSet(KEY_EXCLUDED, uids.map { it.toString() }.toSet()).apply()
+        _state.update { it.copy(excludedUids = uids) }
+    }
+
+    /** Text of a list edited in the app ("My blocklist", "My allowlist"). */
+    fun readLocal(id: String): String {
+        val list = _state.value.lists.firstOrNull { it.id == id } ?: return ""
+        val f = file(list)
+        return if (f.exists()) f.readText() else ""
+    }
+
+    fun saveLocal(id: String, text: String) =
+        scope.launch {
+            val list = _state.value.lists.firstOrNull { it.id == id && it.isLocal } ?: return@launch
+            val f = file(list)
+            f.parentFile?.mkdirs()
+            f.writeText(text)
+            val count = countRules(f)
+            mutex.withLock {
+                modify(id) { it.copy(ruleCount = count, lastUpdated = System.currentTimeMillis(), lastError = "") }
+            }
+            rebuild()
+        }
 
     fun setEnabled(on: Boolean) {
         enabled = on
@@ -189,8 +229,12 @@ object FilterListManager {
         _state.update { it.copy(lastUpdateRun = now) }
     }
 
-    private suspend fun updateLists(targets: List<FilterList>) {
-        if (targets.isEmpty()) return
+    private suspend fun updateLists(all: List<FilterList>) {
+        val targets = all.filterNot { it.isLocal }
+        if (targets.isEmpty()) {
+            rebuild()
+            return
+        }
         _state.update { it.copy(updating = true) }
         try {
             for (t in targets) {
@@ -287,8 +331,10 @@ object FilterListManager {
             val f = file(l)
             if (!f.exists()) continue
             try {
+                // on allowlists every rule allows, whatever its syntax
+                val onBlock: (String) -> Unit = if (l.allowList) builder::addAllowed else builder::addBlocked
                 f.bufferedReader().useLines { lines ->
-                    lines.forEach { FilterRules.parseLine(it, builder::addBlocked, builder::addAllowed) }
+                    lines.forEach { FilterRules.parseLine(it, onBlock, builder::addAllowed) }
                 }
             } catch (e: Exception) {
                 Logger.w(TAG, "${l.id}: read failed: ${e.message}")

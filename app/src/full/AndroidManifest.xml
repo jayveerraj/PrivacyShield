@@ -158,6 +158,16 @@
         <receiver
             android:name="com.jayveerraj.privacyshield.allow.BlockNotificationReceiver"
             android:exported="false" />
+        <service
+            android:name="com.jayveerraj.privacyshield.allow.PauseTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_notification_icon"
+            android:label="@string/qs_pause"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <activity
             android:name=".ui.activity.BlockFreeDnsActivity"
             android:finishOnTaskLaunch="true" />

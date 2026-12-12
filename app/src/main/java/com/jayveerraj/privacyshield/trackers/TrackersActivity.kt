@@ -24,6 +24,7 @@ import com.celzero.bravedns.util.Themes
 import com.celzero.bravedns.util.UIUtils
 import com.celzero.bravedns.util.Utilities.isAtleastQ
 import com.celzero.bravedns.util.handleFrostEffectIfNeeded
+import com.jayveerraj.privacyshield.allow.CsvShare
 import com.jayveerraj.privacyshield.filterlist.FilterListManager
 import dev.androidbroadcast.vbpd.viewBinding
 import kotlinx.coroutines.Dispatchers
@@ -68,6 +69,7 @@ class TrackersActivity : BaseActivity(R.layout.activity_trackers) {
         b.trStrictSwitch.setOnCheckedChangeListener { _, on -> TrackerManager.setStrict(on) }
         b.trUpdateBtn.setOnClickListener { FilterListManager.updateNow() }
         b.trPeriodGroup.addOnButtonCheckedListener { _, _, isChecked -> if (isChecked) loadReport() }
+        b.trShareBtn.setOnClickListener { shareReport() }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -200,6 +202,23 @@ class TrackersActivity : BaseActivity(R.layout.activity_trackers) {
             item.trItemCompanyList.addView(stats)
             item.trItemCompanyList.addView(domains)
         }
+    }
+
+    private fun shareReport() {
+        val data =
+            report.flatMap { a ->
+                a.companies.flatMap { c ->
+                    c.domains.map { d ->
+                        listOf(a.appName.ifEmpty { a.packageName }, a.packageName, c.company, c.category, d.domain, d.attempts, d.blocked)
+                    }
+                }
+            }
+        CsvShare.share(
+            this,
+            getString(R.string.tr_title),
+            listOf("app", "package", "company", "category", "domain", "attempts", "blocked"),
+            data,
+        )
     }
 
     // "FingerprintingInvasive" -> "Fingerprinting (invasive)"

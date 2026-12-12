@@ -81,6 +81,7 @@ class BlockedActivity : BaseActivity(R.layout.activity_blocked) {
         b.blSearch.doAfterTextChanged { renderRows() }
         b.blNotifySwitch.isChecked = BlockNotifier.isEnabled(this)
         b.blNotifySwitch.setOnCheckedChangeListener { _, on -> BlockNotifier.setEnabled(this, on) }
+        b.blShareBtn.setOnClickListener { shareRows() }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -194,6 +195,16 @@ class BlockedActivity : BaseActivity(R.layout.activity_blocked) {
     }
 
     private fun isKnownApp(uid: Int) = uid >= 0
+
+    private fun shareRows() {
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT)
+        val data =
+            rows.map {
+                val d = it.queryStr.trimEnd('.')
+                listOf(appLabel(it.uid, it.appName, it.packageName), it.packageName, d, it.hits, fmt.format(it.lastTime), reason(it.uid, d))
+            }
+        CsvShare.share(this, getString(R.string.bl_title), listOf("app", "package", "domain", "times", "last_blocked", "reason"), data)
+    }
 
     private fun isAlwaysAllowed(uid: Int, domain: String): Boolean {
         val global = DomainRulesManager.status(domain, Constants.UID_EVERYBODY) == DomainRulesManager.Status.TRUST

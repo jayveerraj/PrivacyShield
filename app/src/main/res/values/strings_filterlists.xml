@@ -25,6 +25,14 @@
     <string name="fl_preset">Preset</string>
     <string name="fl_custom">Custom</string>
     <string name="fl_delete_confirm">Delete \"%1$s\"?</string>
+    <string name="fl_local_hint">Your own list, tap to edit</string>
+    <string name="fl_local_empty">Empty, tap to add domains</string>
+    <string name="fl_rules">%1$s rules</string>
+    <string name="fl_local_domains">Domains, one per line</string>
+    <string name="fl_local_help">Each domain also covers its subdomains. Lines starting with # are ignored.</string>
+    <string name="fl_exclude_btn">Apps without ad blocking…</string>
+    <string name="fl_exclude_title">Don\'t block ads in these apps</string>
+    <string name="fl_exclude_suggested">%1$s (banking/payments, often breaks)</string>
     <string-array name="fl_interval_labels">
         <item>Off</item>
         <item>Every 6 hours</item>

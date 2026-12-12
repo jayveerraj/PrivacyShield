@@ -15,7 +15,12 @@ data class FilterList(
     val lastError: String = "",
     val etag: String = "",
     val lastModified: String = "",
+    // every domain on the list is allowed instead of blocked
+    val allowList: Boolean = false,
 ) {
+    // edited in the app instead of downloaded
+    val isLocal: Boolean get() = url.startsWith(LOCAL_PREFIX)
+
     fun toJson(): JSONObject =
         JSONObject()
             .put("id", id)
@@ -28,8 +33,13 @@ data class FilterList(
             .put("lastError", lastError)
             .put("etag", etag)
             .put("lastModified", lastModified)
+            .put("allowList", allowList)
 
     companion object {
+        const val LOCAL_PREFIX = "local:"
+        const val MY_BLOCKLIST = "my-block"
+        const val MY_ALLOWLIST = "my-allow"
+
         fun fromJson(o: JSONObject) =
             FilterList(
                 id = o.getString("id"),
@@ -42,6 +52,7 @@ data class FilterList(
                 lastError = o.optString("lastError"),
                 etag = o.optString("etag"),
                 lastModified = o.optString("lastModified"),
+                allowList = o.optBoolean("allowList"),
             )
 
         fun listToJson(lists: List<FilterList>): String =
@@ -52,10 +63,49 @@ data class FilterList(
             return (0 until a.length()).map { fromJson(a.getJSONObject(it)) }
         }
 
-        // Well-known public lists. Only the first two are on by default: together they cover
-        // most ads and trackers without breaking common sites.
+        // The user's own lists, then well-known public lists. Those on by default cover most ads
+        // and trackers without breaking common sites.
         val PRESETS =
             listOf(
+                FilterList(MY_BLOCKLIST, "My blocklist", LOCAL_PREFIX + "block", enabled = true, builtIn = true),
+                FilterList(
+                    MY_ALLOWLIST,
+                    "My allowlist (never blocked)",
+                    LOCAL_PREFIX + "allow",
+                    enabled = true,
+                    builtIn = true,
+                    allowList = true,
+                ),
+                FilterList(
+                    "hagezi-doh",
+                    "Block apps' own encrypted DNS (stops browsers bypassing these lists)",
+                    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/doh-onlydomains.txt",
+                    enabled = true,
+                    builtIn = true,
+                ),
+                FilterList(
+                    "hagezi-referral-allow",
+                    "Fix breakage: allow shopping and referral links",
+                    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/whitelist-referral.txt",
+                    enabled = true,
+                    builtIn = true,
+                    allowList = true,
+                ),
+                FilterList(
+                    "hagezi-urlshortener-allow",
+                    "Fix breakage: allow link shorteners",
+                    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/whitelist-urlshortener.txt",
+                    enabled = true,
+                    builtIn = true,
+                    allowList = true,
+                ),
+                FilterList(
+                    "hagezi-bypass",
+                    "Block DNS, VPN, Tor and proxy bypass services (strict, may block VPN apps)",
+                    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/doh-vpn-proxy-bypass-onlydomains.txt",
+                    enabled = false,
+                    builtIn = true,
+                ),
                 FilterList(
                     "adguard-dns",
                     "AdGuard DNS filter (ads and trackers)",

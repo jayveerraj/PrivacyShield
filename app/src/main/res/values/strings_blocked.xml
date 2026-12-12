@@ -37,4 +37,9 @@
     <string name="bn_text_more">%1$s and %2$d more</string>
     <string name="bn_allow_once">Allow once</string>
     <string name="bn_pause">Pause 5 min</string>
+    <string name="qs_pause">Pause blocking</string>
+    <string name="qs_paused">Blocking paused</string>
+    <string name="qs_pause_sub">5 minutes, all apps</string>
+    <string name="bl_share">Share list</string>
+    <string name="tr_share">Share report</string>
 </resources>
