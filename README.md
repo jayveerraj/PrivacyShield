@@ -1,0 +1,37 @@
+# PrivacyShield
+
+One Android app to block ads and trackers in all apps and see what every app connects to.
+It runs a single local VPN, so blocking, tracker protection and the network log always work together.
+
+Based on [RethinkDNS](https://github.com/celzero/rethink-app) by Celzero (Apache-2.0).
+
+**Download:** [PrivacyShield.apk](https://github.com/jayveerraj/PrivacyShield/releases/latest/download/PrivacyShield.apk)
+
+## Features
+
+- Firewall per app (block Wi-Fi, mobile data, or both)
+- DNS-based ad and tracker blocking for all apps, no root needed
+- Network log: which app connected to which domain/IP, when, and whether it was blocked
+- Encrypted DNS (DoH, DoT, DNSCrypt, ODoH) and optional WireGuard
+
+## Roadmap
+
+1. Own repository, branding and signed builds (done)
+2. Filter list manager like 1DM: preset lists (EasyList, AdGuard, StevenBlack, HaGeZi), custom URLs, automatic updates
+3. App tracking protection: tracker company names per app (DuckDuckGo app tracker list)
+4. One log screen with "allow once" (temporary) and "always allow" buttons for sites that break
+
+## Limits
+
+- Ads served from the same domain as the content (for example YouTube) cannot be blocked this way.
+- The log shows where data goes and how much, not its content: most traffic is HTTPS.
+- Android allows only one VPN at a time.
+
+## Building
+
+The de-googled `fdroid` flavor is built: `./gradlew :app:assembleFdroidFullRelease`.
+GitHub Actions builds every push to `main` and signs it when the `PRIVACYSHIELD_*` secrets exist.
+
+## License
+
+GPL-3.0 ([LICENSE](LICENSE)). Code from RethinkDNS keeps its Apache-2.0 license and copyright notices ([LICENSE-APACHE-2.0](LICENSE-APACHE-2.0)).

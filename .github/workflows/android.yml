@@ -1,0 +1,87 @@
+name: Android Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ env.HAS_RELEASE_KEY }}
+    env:
+      HAS_RELEASE_KEY: ${{ secrets.PRIVACYSHIELD_KEYSTORE_BASE64 != '' }}
+
+    steps:
+    - name: Clone repository
+      uses: actions/checkout@v4
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: "17"
+        distribution: "temurin"
+        cache: gradle
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+
+    # The de-googled "fdroid" flavor is built: no Firebase, no Play billing.
+    # Only release builds are made: minified, without logging, and never debuggable.
+    - name: Build release APK
+      if: env.HAS_RELEASE_KEY != 'true'
+      run: ./gradlew :app:assembleFdroidFullRelease
+    # Only runs where the signing key secrets exist (not for pull requests from forks).
+    - name: Build signed release APK
+      env:
+        PRIVACYSHIELD_KEYSTORE_BASE64: ${{ secrets.PRIVACYSHIELD_KEYSTORE_BASE64 }}
+        PRIVACYSHIELD_KEYSTORE_PASSWORD: ${{ secrets.PRIVACYSHIELD_KEYSTORE_PASSWORD }}
+        PRIVACYSHIELD_KEY_ALIAS: ${{ secrets.PRIVACYSHIELD_KEY_ALIAS }}
+      if: env.HAS_RELEASE_KEY == 'true'
+      run: |
+        export PRIVACYSHIELD_KEYSTORE_FILE="$RUNNER_TEMP/privacyshield-release.p12"
+        echo "$PRIVACYSHIELD_KEYSTORE_BASE64" | base64 --decode > "$PRIVACYSHIELD_KEYSTORE_FILE"
+        ./gradlew :app:assembleFdroidFullRelease
+        rm -f "$PRIVACYSHIELD_KEYSTORE_FILE"
+    - name: Upload release APK artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: PrivacyShield-release
+        path: ./app/build/outputs/apk/fdroidFull/release/*universal*.apk
+        if-no-files-found: error
+
+  # Keeps one rolling release with the newest signed APK, so it can always be downloaded from
+  # https://github.com/jayveerraj/PrivacyShield/releases/latest/download/PrivacyShield.apk
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-latest-build
+
+    steps:
+    - name: Download release APK artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: PrivacyShield-release
+    - name: Check APK signature
+      run: |
+        APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner"
+        APK="$(ls *universal*.apk | head -n 1)"
+        "$APKSIGNER" verify "$APK"
+        mv "$APK" PrivacyShield.apk
+    - name: Update the latest-build release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+      run: |
+        NOTES="Signed release APK built from $GITHUB_SHA by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        if gh release view latest-build > /dev/null 2>&1; then
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/latest-build" -f sha="$GITHUB_SHA" -F force=true > /dev/null
+          gh release upload latest-build PrivacyShield.apk --clobber
+          gh release edit latest-build --title "Latest signed build" --notes "$NOTES" --latest
+        else
+          gh release create latest-build PrivacyShield.apk --target "$GITHUB_SHA" --title "Latest signed build" --notes "$NOTES" --latest
+        fi
