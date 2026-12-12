@@ -19,7 +19,11 @@ object TempAllowManager {
 
     data class Entry(val uid: Int, val domain: String, val until: Long) {
         val allApps: Boolean get() = uid == Constants.UID_EVERYBODY
+        val everything: Boolean get() = domain == ALL_DOMAINS
     }
+
+    /** Domain value that pauses all blocking for the entry's app. */
+    const val ALL_DOMAINS = "*"
 
     private var prefs: SharedPreferences? = null
 
@@ -76,7 +80,7 @@ object TempAllowManager {
         for (e in list) {
             if (e.until <= now) continue
             if (e.uid != uid && !e.allApps) continue
-            if (d == e.domain || d.endsWith("." + e.domain)) return true
+            if (e.everything || d == e.domain || d.endsWith("." + e.domain)) return true
         }
         return false
     }

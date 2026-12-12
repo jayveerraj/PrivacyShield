@@ -31,6 +31,17 @@
             android:textColor="?attr/primaryLightColorText"
             android:textSize="@dimen/small_font_subheading_text" />
 
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/bl_notify_switch"
+            style="@style/CustomWidget.Material3.CompoundButton.MaterialSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:padding="5dp"
+            android:text="@string/bl_notify"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurface" />
+
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/bl_temp_card"
             android:layout_width="match_parent"

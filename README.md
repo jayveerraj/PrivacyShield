@@ -22,6 +22,9 @@ Based on [RethinkDNS](https://github.com/celzero/rethink-app) by Celzero (Apache
   searchable by app or domain. **Allow once** lets a domain through for 5 minutes or 1 hour, in
   one app or in all apps, and wins over every list and rule. **Always allow** adds a permanent
   Trust rule, for one app or all apps.
+- Block notifications: a quiet notification per app (at most once a minute) when something is
+  blocked, with **Allow once** (the latest blocked domain, 5 minutes) and **Pause 5 min**
+  (everything in that app). Can be turned off on the Blocked requests screen.
 - Network log: which app connected to which domain/IP, when, and whether it was blocked
 - Encrypted DNS (DoH, DoT, DNSCrypt, ODoH) and optional WireGuard
 

@@ -18,6 +18,7 @@ package com.celzero.bravedns.service
 
 import com.celzero.bravedns.util.Logger
 import com.celzero.bravedns.util.Logger.LOG_TAG_VPN
+import com.jayveerraj.privacyshield.allow.BlockNotifier
 import android.content.Context
 import com.celzero.bravedns.R
 import com.celzero.bravedns.database.DnsLog
@@ -287,6 +288,7 @@ internal constructor(
         @Suppress("UNCHECKED_CAST")
         val dnsLogs = (logs as? List<DnsLog>) ?: return
         dnsLogRepository.insertBatch(dnsLogs)
+        BlockNotifier.onLogs(context, dnsLogs)
     }
 
     private fun io(f: suspend () -> Unit) {

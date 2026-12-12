@@ -155,6 +155,9 @@
         <activity
             android:name="com.jayveerraj.privacyshield.allow.BlockedActivity"
             android:finishOnTaskLaunch="true" />
+        <receiver
+            android:name="com.jayveerraj.privacyshield.allow.BlockNotificationReceiver"
+            android:exported="false" />
         <activity
             android:name=".ui.activity.BlockFreeDnsActivity"
             android:finishOnTaskLaunch="true" />

@@ -29,4 +29,12 @@
     <string name="bl_min_left">%1$d min left</string>
     <string name="bl_remove">Remove</string>
     <string name="bl_unknown_app">Unknown app</string>
+    <string name="bl_notify">Notify when something is blocked in an app (quiet, at most once a minute per app)</string>
+    <string name="bl_everything">Everything (paused)</string>
+    <string name="bn_channel">Blocked requests</string>
+    <string name="bn_channel_desc">Shows what was blocked in an app, with buttons to allow it</string>
+    <string name="bn_title">Blocked in %1$s</string>
+    <string name="bn_text_more">%1$s and %2$d more</string>
+    <string name="bn_allow_once">Allow once</string>
+    <string name="bn_pause">Pause 5 min</string>
 </resources>

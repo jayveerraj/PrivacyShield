@@ -36,4 +36,12 @@ class TempAllowManagerTest {
         val list = listOf(TempAllowManager.Entry(Constants.UID_EVERYBODY, "cdn.example.com", now))
         assertFalse(allowed(list, app, "cdn.example.com"))
     }
+
+    @Test
+    fun pauseEntryAllowsEveryDomainOnlyInThatApp() {
+        val list = listOf(TempAllowManager.Entry(app, TempAllowManager.ALL_DOMAINS, now + 60_000))
+        assertTrue(allowed(list, app, "ads.example.com"))
+        assertTrue(allowed(list, app, "tracker.example.org"))
+        assertFalse(allowed(list, 999, "ads.example.com"))
+    }
 }

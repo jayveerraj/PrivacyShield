@@ -55,6 +55,7 @@ class BlockedActivity : BaseActivity(R.layout.activity_blocked) {
         private const val MAX_ROWS = 300
         private val FIVE_MIN = TimeUnit.MINUTES.toMillis(5)
         private val ONE_HOUR = TimeUnit.HOURS.toMillis(1)
+        const val EXTRA_SEARCH = "search"
 
         fun getIntent(context: Context) = Intent(context, BlockedActivity::class.java)
     }
@@ -76,7 +77,10 @@ class BlockedActivity : BaseActivity(R.layout.activity_blocked) {
         TrackerManager.init(this)
 
         b.blPeriodGroup.addOnButtonCheckedListener { _, _, isChecked -> if (isChecked) load() }
+        intent.getStringExtra(EXTRA_SEARCH)?.let { b.blSearch.setText(it) }
         b.blSearch.doAfterTextChanged { renderRows() }
+        b.blNotifySwitch.isChecked = BlockNotifier.isEnabled(this)
+        b.blNotifySwitch.setOnCheckedChangeListener { _, on -> BlockNotifier.setEnabled(this, on) }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -130,7 +134,7 @@ class BlockedActivity : BaseActivity(R.layout.activity_blocked) {
         val now = System.currentTimeMillis()
         for (e in active) {
             val item = ItemTempAllowBinding.inflate(layoutInflater, b.blTempContainer, false)
-            item.taDomain.text = e.domain
+            item.taDomain.text = if (e.everything) getString(R.string.bl_everything) else e.domain
             val who = if (e.allApps) getString(R.string.bl_all_apps) else appLabel(e.uid, "", "")
             val minutes = ((e.until - now + 59_999) / 60_000).toInt()
             item.taDetail.text = "$who · " + getString(R.string.bl_min_left, minutes)
