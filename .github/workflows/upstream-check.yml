@@ -1,0 +1,31 @@
+name: Upstream check
+
+# Fails (and GitHub emails the owner) when the upstream project publishes a release newer than
+# the one recorded in .github/upstream-version, so its security and bug fixes can be merged.
+# After merging, write the new tag to .github/upstream-version.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Clone repository
+      uses: actions/checkout@v4
+    - name: Compare with the latest upstream release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        UPSTREAM: celzero/rethink-app
+      run: |
+        MERGED="$(tr -d '[:space:]' < .github/upstream-version)"
+        LATEST="$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)"
+        echo "Merged: $MERGED, latest upstream release: $LATEST"
+        if [ "$MERGED" != "$LATEST" ]; then
+          echo "::error::$UPSTREAM released $LATEST (merged: $MERGED). See https://github.com/$UPSTREAM/releases/tag/$LATEST, merge it with 'git fetch upstream --tags', then update .github/upstream-version."
+          exit 1
+        fi

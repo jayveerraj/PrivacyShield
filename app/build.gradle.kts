@@ -424,6 +424,13 @@ tasks.withType<Test>().configureEach {
 }
 
 androidComponents {
+    // Only the fdroid flavor is built and published. The play and website flavors (Google Play
+    // billing, Firebase) stay in the source to keep upstream merges simple, but are turned off.
+    beforeVariants(selector().all()) { variant ->
+        if (variant.productFlavors.any { it.second == "play" || it.second == "website" }) {
+            variant.enable = false
+        }
+    }
     onVariants(selector().all()) { variant ->
         // Billing-capable TV RPN screens shared by play/website TV (fdroidTv stays unbilled).
         if (variant.flavorName == "playTv" || variant.flavorName == "websiteTv") {

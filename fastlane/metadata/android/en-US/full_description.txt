@@ -1,0 +1,44 @@
+One Android app to block ads and trackers in all apps and see what every app connects to. It runs a single local VPN, so blocking, tracker protection and the network log always work together.
+Based on RethinkDNS by Celzero (Apache-2.0).
+<b>Download:</b> PrivacyShield.apk
+
+<b>Features</b>
+<b>Blocking</b>
+<ul>
+<li>Firewall per app (block Wi-Fi, mobile data, or both) and encrypted DNS (default: Quad9 over DoH)</li>
+<li>Filter lists (Configure → Filter lists): preset lists, any list by URL (hosts, plain domains, *.domain, ||domain^, or IPv4 address lists), automatic updates (6 hours to weekly, optionally Wi-Fi only)</li>
+<li>My blocklist / My allowlist, edited in the app; allowlists (including the presets that fix shopping links and link shorteners) also override tracker blocking</li>
+<li>Apps without ad blocking: banking and payment apps are suggested first</li>
+<li>Stops browsers and apps bypassing the lists with their own encrypted DNS</li>
+<li>CNAME uncloaking: a tracker hidden behind a site's own subdomain is blocked too</li>
+<li>IP blocklists: Spamhaus DROP on by default, FireHOL Level 1 optional; private networks are never blocked</li>
+<li>Family mode: enforced SafeSearch on Google and Bing, Restricted Mode on YouTube</li>
+<li>App trackers (Configure → App trackers): blocks known tracking companies in every app, with per-app exceptions; strict mode, also automatic on Wi-Fi networks you haven't trusted</li>
+</ul>
+<b>When something breaks</b>
+<ul>
+<li>Blocked requests: everything blocked recently, searchable; <b>Allow once</b> (5 minutes or 1 hour, one app or all apps, wins over every list and rule) and <b>Always allow</b> (permanent Trust rule)</li>
+<li>Quiet notification per app when something is blocked, with <b>Allow once</b> and <b>Pause 5 min</b></li>
+<li>Quick Settings tile and home screen widget: pause all blocking for 5 minutes</li>
+</ul>
+<b>Seeing what apps do</b>
+<ul>
+<li>Last 24 hours dashboard on the Configure screen</li>
+<li>Which apps contacted which tracking companies (24 hours or 7 days), shareable as CSV</li>
+<li>App scan: tracking code built into installed apps and the sensitive permissions they have, as a grade</li>
+<li>Alerts: an app contacting a new country, an app uploading more than 100 MB a day, weekly summary</li>
+<li>New app notification with <b>Block internet</b> and <b>Don't block ads</b></li>
+<li>Network log of every connection</li>
+</ul>
+<b>Upkeep</b>
+<ul>
+<li>Checks this repository once a day for a newer signed build</li>
+<li>App backup includes all PrivacyShield settings and your own lists</li>
+</ul>
+
+<b>Limits</b>
+<ul>
+<li>Ads served from the same domain as the content (for example YouTube) cannot be blocked this way.</li>
+<li>The log shows where data goes and how much, not its content: most traffic is HTTPS.</li>
+<li>Android allows only one VPN at a time.</li>
+</ul>
